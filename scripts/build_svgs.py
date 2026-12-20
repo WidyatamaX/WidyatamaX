@@ -345,11 +345,11 @@ def build_header_desktop() -> str:
     .tw3 { animation: tws 2.9s ease-in-out infinite 0.4s; }
     .tri { animation: trib 1.0s ease-in-out infinite; }
     .gfloat { animation: gf 4.2s ease-in-out infinite; }
-    .sweep-top { animation: swp 4.4s ease-in-out infinite; }
-    .sweep-bot { animation: swp 4.4s ease-in-out infinite 2.2s reverse; }
-    .shoot1 { animation: sht1 5.5s linear infinite; }
-    .shoot2 { animation: sht2 7.2s linear infinite 2.4s; }
-    .shoot3 { animation: sht3 8.4s linear infinite 4.1s; }
+    .sweep-top { opacity: 0; animation: swp 4.4s ease-in-out infinite both; }
+    .sweep-bot { opacity: 0; animation: swp 4.4s ease-in-out infinite 2.2s reverse both; }
+    .shoot1 { opacity: 0; animation: sht1 5.5s linear infinite both; }
+    .shoot2 { opacity: 0; animation: sht2 7.2s linear infinite 2.4s both; }
+    .shoot3 { opacity: 0; animation: sht3 8.4s linear infinite 4.1s both; }
     .hw { animation: hwave 6s linear infinite; }
     .cur { animation: cr 0.95s steps(2, start) infinite; }
     @keyframes sway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
@@ -1574,15 +1574,15 @@ def build_ai_desktop() -> str:
     .spin-fast { animation: spin 10s linear infinite; }
     .pulse { animation: pls 2.2s ease-in-out infinite; }
     .tw1 { animation: tws 2.8s ease-in-out infinite; }
-    .sh0 { animation: sh 4.8s ease-in-out infinite 0.0s; }
-    .sh1 { animation: sh 4.8s ease-in-out infinite 1.2s; }
-    .sh2 { animation: sh 4.8s ease-in-out infinite 2.4s; }
-    .sh3 { animation: sh 4.8s ease-in-out infinite 3.6s; }
+    .sh0 { opacity: 0; animation: sh 4.4s ease-in-out infinite 0.0s both; }
+    .sh1 { opacity: 0; animation: sh 4.4s ease-in-out infinite 1.1s both; }
+    .sh2 { opacity: 0; animation: sh 4.4s ease-in-out infinite 2.2s both; }
+    .sh3 { opacity: 0; animation: sh 4.4s ease-in-out infinite 3.3s both; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinr { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
     @keyframes pls { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
     @keyframes tws { 0%, 100% { opacity: 0.98; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.7); } }
-    @keyframes sh { 0% { transform: translateX(-140px); opacity: 0; } 20% { opacity: 0.11; } 80% { opacity: 0.11; } 100% { transform: translateX(620px); opacity: 0; } }"""
+    @keyframes sh { 0% { transform: translateX(-160px); opacity: 0; } 18% { opacity: 0.9; } 82% { opacity: 0.9; } 100% { transform: translateX(620px); opacity: 0; } }"""
 
     skills = [
         ("✦ Google Gemini", "REASONING", "System design, deep research & multimodal problem solving", C["sky"]),
@@ -1597,7 +1597,7 @@ def build_ai_desktop() -> str:
         rows.append(
             f'  <clipPath id="ai-rc-{i}"><rect x="594" y="{ry - 21}" width="554" height="54" rx="2"/></clipPath>\n'
             f'  <rect x="594" y="{ry - 21}" width="554" height="54" rx="2" fill="{C["deep"]}" stroke="{C["dim"]}" stroke-width="1.2"/>\n'
-            f'  <g clip-path="url(#ai-rc-{i})"><rect x="594" y="{ry - 21}" width="110" height="54" fill="{col}" class="sh{i}"/></g>\n'
+            f'  <g clip-path="url(#ai-rc-{i})"><rect x="594" y="{ry + 30.5}" width="150" height="2.5" fill="{col}" class="sh{i}"/></g>\n'
             f'  <rect x="594" y="{ry - 21}" width="4.5" height="54" fill="{col}">\n'
             f'    <animate attributeName="opacity" values="0.55;1;0.55" dur="2.4s" begin="{i * 0.5:.1f}s" repeatCount="indefinite"/>\n'
             f'  </rect>\n'
@@ -1684,11 +1684,11 @@ def build_semarang_skyline() -> str:
     .hw3 { animation: hw 9.5s linear infinite; }
     .glow { animation: gl 2.0s ease-in-out infinite; }
     .glow-soft { animation: gls 2.4s ease-in-out infinite; }
-    .sht1 { animation: s1 6.0s linear infinite; }
-    .sht2 { animation: s2 8.2s linear infinite 2.8s; }
+    .sht1 { opacity: 0; animation: s1 6.0s linear infinite both; }
+    .sht2 { opacity: 0; animation: s2 8.2s linear infinite 2.8s both; }
     .car1 { animation: c1 5.4s linear infinite; }
-    .car2 { animation: c2 6.8s linear infinite 1.5s; }
-    .car3 { animation: c1 4.2s linear infinite 2.8s; }
+    .car2 { animation: c2 6.8s linear infinite 1.5s both; }
+    .car3 { animation: c1 4.2s linear infinite 2.8s both; }
     @keyframes tws { 0%, 100% { opacity: 0.96; } 50% { opacity: 0.18; } }
     @keyframes hw { from { transform: translateX(0px); } to { transform: translateX(-240px); } }
     @keyframes hw2 { from { transform: translateX(-240px); } to { transform: translateX(0px); } }

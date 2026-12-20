@@ -53,11 +53,11 @@
     .tw3 { animation: tws 2.9s ease-in-out infinite 0.4s; }
     .tri { animation: trib 1.0s ease-in-out infinite; }
     .gfloat { animation: gf 4.2s ease-in-out infinite; }
-    .sweep-top { animation: swp 4.4s ease-in-out infinite; }
-    .sweep-bot { animation: swp 4.4s ease-in-out infinite 2.2s reverse; }
-    .shoot1 { animation: sht1 5.5s linear infinite; }
-    .shoot2 { animation: sht2 7.2s linear infinite 2.4s; }
-    .shoot3 { animation: sht3 8.4s linear infinite 4.1s; }
+    .sweep-top { opacity: 0; animation: swp 4.4s ease-in-out infinite both; }
+    .sweep-bot { opacity: 0; animation: swp 4.4s ease-in-out infinite 2.2s reverse both; }
+    .shoot1 { opacity: 0; animation: sht1 5.5s linear infinite both; }
+    .shoot2 { opacity: 0; animation: sht2 7.2s linear infinite 2.4s both; }
+    .shoot3 { opacity: 0; animation: sht3 8.4s linear infinite 4.1s both; }
     .hw { animation: hwave 6s linear infinite; }
     .cur { animation: cr 0.95s steps(2, start) infinite; }
     @keyframes sway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }

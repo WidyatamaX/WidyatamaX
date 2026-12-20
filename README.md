@@ -1,14 +1,14 @@
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/header.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/header.svg?v=5" width="100%" alt="Reza Widya Utama - @WidyatamaX" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/header.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/header.svg?v=6" width="100%" alt="Reza Widya Utama - @WidyatamaX" />
 </picture>
 
 <div align="center">
 
 <a href="https://github.com/WidyatamaX"><img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&pause=1100&color=A78BFA&center=true&vCenter=true&width=580&lines=Halo!+Hello!+Welcome+to+my+corner+of+GitHub+%E2%9C%A6;Reza+Widya+Utama+%E2%80%A2+%40WidyatamaX;Turning+everyday+ideas+into+practical+software;Web+%E2%80%A2+Desktop+%E2%80%A2+Android+%E2%80%A2+Motion+%26+3D;Electric+guitar+%26+coffee+in+Semarang+%F0%9F%87%AE%F0%9F%87%A9" alt="Typing SVG" /></a>
 
-<a href="https://github.com/WidyatamaX"><img src="assets/social/github.svg?v=5" width="184" alt="GitHub: @WidyatamaX" /></a>
-<a href="mailto:rezawidyautama567@gmail.com"><img src="assets/social/email.svg?v=5" width="296" alt="Email: rezawidyautama567@gmail.com" /></a>
+<a href="https://github.com/WidyatamaX"><img src="assets/social/github.svg?v=6" width="184" alt="GitHub: @WidyatamaX" /></a>
+<a href="mailto:rezawidyautama567@gmail.com"><img src="assets/social/email.svg?v=6" width="296" alt="Email: rezawidyautama567@gmail.com" /></a>
 
 <br />
 
@@ -19,11 +19,11 @@
 </div>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-about.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/about.svg?v=5" width="100%" alt="About Me" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-about.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/about.svg?v=6" width="100%" alt="About Me" />
 </picture>
 
-<p align="center"><img src="assets/desk.svg?v=5" width="460" alt="Cozy coding desk with UNDIP crest, electric guitar, laptop, coffee, and sleeping black cat" /></p>
+<p align="center"><img src="assets/desk.svg?v=6" width="460" alt="Cozy coding desk with UNDIP crest, electric guitar, laptop, coffee, and sleeping black cat" /></p>
 
 Halo! I'm **Reza Widya Utama** (`@WidyatamaX` / Publisher: `Widyatama`), a software developer and creative generalist based in Semarang, Indonesia. I like figuring out how systems work under the hood, then building clean, responsive, offline-first software across web, desktop, and mobile - alongside creative motion design and 3D visuals.
 
@@ -44,24 +44,24 @@ Outside of code, I'm currently a Semester 5 undergraduate studying Animal Scienc
 - 🤝 Open to collaborations on open-source software, practical tools, and creative tech
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/neofetch.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/neofetch.svg?v=5" width="100%" alt="Developer status window - reza@widyatamax" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/neofetch.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/neofetch.svg?v=6" width="100%" alt="Developer status window - reza@widyatamax" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/divider.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/divider.svg?v=5" width="100%" alt="" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/divider.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/divider.svg?v=6" width="100%" alt="" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-projects.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/projects.svg?v=5" width="100%" alt="Projects and Lab" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-projects.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/projects.svg?v=6" width="100%" alt="Projects and Lab" />
 </picture>
 
 <p align="center">
-  <a href="https://github.com/WidyatamaX/OpenFormu"><img src="assets/projects/openformu.svg?v=5" width="388" alt="OpenFormu - Public open-source livestock ration optimizer" /></a>
-  <a href="#rd-vault"><img src="assets/projects/signal-01.svg?v=5" width="388" alt="SIGNAL_01 REDACTED - Rust real-time audio DSP leak" /></a>
-  <a href="#rd-vault"><img src="assets/projects/signal-02.svg?v=5" width="388" alt="SIGNAL_02 IN THE LAB - Offline utilities and multi-agent prototypes" /></a>
+  <a href="https://github.com/WidyatamaX/OpenFormu"><img src="assets/projects/openformu.svg?v=6" width="388" alt="OpenFormu - Public open-source livestock ration optimizer" /></a>
+  <a href="#rd-vault"><img src="assets/projects/signal-01.svg?v=6" width="388" alt="SIGNAL_01 REDACTED - Rust real-time audio DSP leak" /></a>
+  <a href="#rd-vault"><img src="assets/projects/signal-02.svg?v=6" width="388" alt="SIGNAL_02 IN THE LAB - Offline utilities and multi-agent prototypes" /></a>
 </p>
 
 <p align="center">
@@ -81,58 +81,58 @@ Outside of code, I'm currently a Semester 5 undergraduate studying Animal Scienc
 </details>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/divider.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/divider.svg?v=5" width="100%" alt="" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/divider.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/divider.svg?v=6" width="100%" alt="" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-journey.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/journey.svg?v=5" width="100%" alt="Journey" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-journey.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/journey.svg?v=6" width="100%" alt="Journey" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/timeline.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/timeline.svg?v=5" width="100%" alt="Journey timeline" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/timeline.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/timeline.svg?v=6" width="100%" alt="Journey timeline" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/divider.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/divider.svg?v=5" width="100%" alt="" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/divider.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/divider.svg?v=6" width="100%" alt="" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-stack.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/stack.svg?v=5" width="100%" alt="Tech Stack" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-stack.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/stack.svg?v=6" width="100%" alt="Tech Stack" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/marquee.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/marquee.svg?v=5" width="100%" alt="Tech and creative tools marquee" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/marquee.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/marquee.svg?v=6" width="100%" alt="Tech and creative tools marquee" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/stack.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/stack.svg?v=5" width="100%" alt="Tech stack: Languages, Cross-Platform, Creative Motion and 3D, Tooling" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/stack.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/stack.svg?v=6" width="100%" alt="Tech stack: Languages, Cross-Platform, Creative Motion and 3D, Tooling" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-ai.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/ai.svg?v=5" width="100%" alt="AI Toolbox" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-ai.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/ai.svg?v=6" width="100%" alt="AI Toolbox" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/ai-orbit.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/ai-orbit.svg?v=5" width="100%" alt="AI Toolbox: Google Gemini, Antigravity, OpenCode, and Hermes" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/ai-orbit.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/ai-orbit.svg?v=6" width="100%" alt="AI Toolbox: Google Gemini, Antigravity, OpenCode, and Hermes" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/divider.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/divider.svg?v=5" width="100%" alt="" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/divider.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/divider.svg?v=6" width="100%" alt="" />
 </picture>
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-stats.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/stats.svg?v=5" width="100%" alt="GitHub Stats" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/section-stats.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/sections/stats.svg?v=6" width="100%" alt="GitHub Stats" />
 </picture>
 
 <div align="center">
@@ -168,9 +168,9 @@ Outside of code, I'm currently a Semester 5 undergraduate studying Animal Scienc
 
 <br />
 
-<img src="assets/semarang.svg?v=5" width="100%" alt="Semarang at night skyline with Tugu Muda and Lawang Sewu" />
+<img src="assets/semarang.svg?v=6" width="100%" alt="Semarang at night skyline with Tugu Muda and Lawang Sewu" />
 
 <picture>
-  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/footer.svg?v=5" />
-  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/footer.svg?v=5" width="100%" alt="Save Point Footer - WidyatamaX" />
+  <source media="(max-width: 768px)" srcset="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/m/footer.svg?v=6" />
+  <img src="https://raw.githubusercontent.com/WidyatamaX/WidyatamaX/main/assets/footer.svg?v=6" width="100%" alt="Save Point Footer - WidyatamaX" />
 </picture>
