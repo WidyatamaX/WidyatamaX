@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="820" viewBox="0 0 480 820" role="img" aria-label="Mobile full-motion status window for Reza Widya Utama">
+  <title>Mobile full-motion status window for Reza Widya Utama</title>
+  <defs>
+    <linearGradient id="neom-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090810"/>
+      <stop offset="52%" stop-color="#141028"/>
+      <stop offset="100%" stop-color="#0c0a16"/>
+    </linearGradient>
+    <radialGradient id="neom-nebula-l" cx="20%" cy="26%" r="58%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="#8b80f9" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#0b0a12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="neom-nebula-r" cx="84%" cy="76%" r="54%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.19"/>
+      <stop offset="65%" stop-color="#f472b6" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b0a12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="neom-shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#f5f2eb" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="neom-vscan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="neom-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#f5f2eb" opacity="0.075"/>
+    </pattern>
+    <pattern id="neom-scan" width="4" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="4" y2="0" stroke="#f5f2eb" stroke-width="0.6" opacity="0.028"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .sway { animation: sway 4.8s ease-in-out infinite; }
+    .tw1 { animation: tws 2.5s ease-in-out infinite; }
+    .tw2 { animation: tws 3.4s ease-in-out infinite 0.9s; }
+    .hp { animation: hp 1.8s ease-in-out infinite; }
+    .isle { animation: isl 3.8s ease-in-out infinite; }
+    .bsh1 { animation: bsh 3.2s linear infinite; }
+    .bsh2 { animation: bsh 3.2s linear infinite 1.6s; }
+    @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.22; transform: scale(0.7); } }
+    @keyframes hp { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+    @keyframes isl { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes bsh { 0% { transform: translateX(-80px); } 100% { transform: translateX(380px); } }
+  </style>
+  <rect width="480" height="820" rx="10" fill="url(#neom-bg)"/>
+  <rect width="480" height="820" rx="10" fill="url(#neom-nebula-l)"/>
+  <rect width="480" height="820" rx="10" fill="url(#neom-dots)"/>
+
+    <g>
+      <g class="rpg-box">
+    <rect x="24" y="22" width="432" height="368" rx="2.0" fill="#0b0a12" fill-opacity="0.94" stroke="#f5f2eb" stroke-width="2.4"/>
+    <rect x="29" y="27" width="422" height="358" rx="1.0" fill="none" stroke="#f5f2eb" stroke-width="1" opacity="0.65"/>
+    <path d="M 23 30 L 23 21 L 32 21 M 448 21 L 457 21 L 457 30 M 23 382 L 23 391 L 32 391 M 448 391 L 457 391 L 457 382" fill="none" stroke="#a78bfa" stroke-width="2" opacity="0.95"/>
+  </g>
+    <rect x="36" y="34" width="408" height="32" rx="1" fill="#1e2246" stroke="#7dd3fc" stroke-width="1.3"/>
+    <text x="240.0" y="55" text-anchor="middle" fill="#7dd3fc" font-size="13.5" font-weight="800" letter-spacing="2.6">FOCUSED</text>
+
+    <rect x="42" y="76" width="396" height="178" rx="2" fill="#0b0918" stroke="#f5f2eb" stroke-width="1.8"/>
+    <rect x="47" y="81" width="386" height="168" fill="none" stroke="#4c4669" stroke-width="1" stroke-dasharray="3 4"/>
+    <circle cx="240.0" cy="157" r="64" fill="#a78bfa" opacity="0.1"/>
+    <polygon points="72.0,102.8 73.5,106.5 77.2,108.0 73.5,109.5 72.0,113.2 70.5,109.5 66.8,108.0 70.5,106.5" fill="#f5f2eb" opacity="0.94" class="tw1" style="transform-origin: 72.0px 108.0px;"/>
+    <polygon points="408.0,107.8 409.7,112.3 414.2,114.0 409.7,115.7 408.0,120.2 406.3,115.7 401.8,114.0 406.3,112.3" fill="#a78bfa" opacity="0.94" class="tw2" style="transform-origin: 408.0px 114.0px;"/>
+    <polygon points="86.0,205.6 87.2,208.8 90.4,210.0 87.2,211.2 86.0,214.4 84.8,211.2 81.6,210.0 84.8,208.8" fill="#7dd3fc" opacity="0.9" class="tw2" style="transform-origin: 86.0px 210.0px;"/>
+    <polygon points="398.0,199.4 399.3,202.7 402.6,204.0 399.3,205.3 398.0,208.6 396.7,205.3 393.4,204.0 396.7,202.7" fill="#f472b6" opacity="0.9" class="tw1" style="transform-origin: 398.0px 204.0px;"/>
+
+      <g class="sway" style="transform-origin: 240.0px 81px;">
+    <line x1="240.0" y1="81" x2="240.0" y2="115" stroke="#f5f2eb" stroke-width="1.38" opacity="0.78"/>
+    <g transform="translate(240.0, 115) scale(0.86)">
+      <circle cx="0" cy="34" r="46" fill="#a78bfa" opacity="0.12">
+        <animate attributeName="r" values="38;50;38" dur="3.6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.08;0.18;0.08" dur="3.6s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="0" cy="34" r="30" fill="#7dd3fc" opacity="0.1">
+        <animate attributeName="r" values="26;34;26" dur="2.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="0" cy="34" r="22" fill="none" stroke="#f5f2eb" stroke-width="0.9" opacity="0.28">
+        <animate attributeName="r" values="22;44" dur="3.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.35;0" dur="3.2s" repeatCount="indefinite"/>
+      </circle>
+      <rect x="-7" y="0" width="14" height="10" rx="2" fill="#110f1d" stroke="#f5f2eb" stroke-width="1.8"/>
+      <line x1="-6" y1="4" x2="6" y2="4" stroke="#f5f2eb" stroke-width="1" opacity="0.7"/>
+      <line x1="-6" y1="7.5" x2="6" y2="7.5" stroke="#f5f2eb" stroke-width="1" opacity="0.7"/>
+      <path d="M -8 10 C -19 15 -22 28 -18 40 C -14 50 -7 54 0 54 C 7 54 14 50 18 40 C 22 28 19 15 8 10 Z"
+            fill="#050409" stroke="#f5f2eb" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M -4 14 L -3 28 L 0 24 L 3 28 L 4 14" fill="none" stroke="#f5f2eb" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <animate attributeName="opacity" values="0.65;1;0.75;0.95;0.65" dur="2.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M -12 24 C -13 30 -11 36 -8 40" fill="none" stroke="#f5f2eb" stroke-width="1.3" opacity="0.5" stroke-linecap="round"/>
+    </g>
+  </g>
+    <!-- Gently floating island + cat + code glyph -->
+    <g class="isle">
+      <path d="M 176.0 216 Q 240.0 204 304.0 216 L 286.0 232 L 194.0 232 Z"
+            fill="#1b1730" stroke="#f5f2eb" stroke-width="1.4"/>
+      <circle cx="262.0" cy="203" r="6.5" fill="#050409" stroke="#f5f2eb" stroke-width="1.3"/>
+      <polygon points="256.0,199 258.0,192 261.0,197" fill="#050409" stroke="#f5f2eb" stroke-width="1.1"/>
+      <polygon points="263.0,197 266.0,192 268.0,199" fill="#050409" stroke="#f5f2eb" stroke-width="1.1"/>
+      <text x="216.0" y="208" fill="#a78bfa" font-size="10.5" font-weight="700">&lt;/&gt;</text>
+    </g>
+
+    <!-- HEART bar with animated liquid shimmer -->
+    <path d="M 50 280 C 50 275 57 275 57 280 C 57 275 64 275 64 280 C 64 286 57 290 57 290 C 57 290 50 286 50 280 Z" fill="#fb7185" class="hp"/>
+    <clipPath id="neom-hb"><rect x="74" y="274" width="360" height="14"/></clipPath>
+    <rect x="72" y="272" width="364" height="18" rx="1" fill="#110f1d" stroke="#f5f2eb" stroke-width="1.5"/>
+    <rect x="74" y="274" width="360" height="14" fill="#fb7185" opacity="0.92"/>
+    <g clip-path="url(#neom-hb)">
+      <rect x="74" y="274" width="64" height="14" fill="#f5f2eb" opacity="0.32" class="bsh1"/>
+    </g>
+    <text x="80" y="285" fill="#0b0a12" font-size="10.5" font-weight="800">HEART</text>
+    <text x="432" y="285" text-anchor="end" fill="#0b0a12" font-size="10.5" font-weight="800">100/100</text>
+
+    <!-- JUICE bar with animated liquid shimmer -->
+    <path d="M 57 302 C 57 302 64 311 64 315 A 7 7 0 0 1 50 315 C 50 311 57 302 57 302 Z" fill="#7dd3fc" class="hp"/>
+    <clipPath id="neom-jb"><rect x="74" y="304" width="360" height="14"/></clipPath>
+    <rect x="72" y="302" width="364" height="18" rx="1" fill="#110f1d" stroke="#f5f2eb" stroke-width="1.5"/>
+    <rect x="74" y="304" width="360" height="14" fill="#7dd3fc" opacity="0.92"/>
+    <g clip-path="url(#neom-jb)">
+      <rect x="74" y="304" width="64" height="14" fill="#f5f2eb" opacity="0.32" class="bsh2"/>
+    </g>
+    <text x="80" y="315" fill="#0b0a12" font-size="10.5" font-weight="800">JUICE</text>
+    <text x="432" y="315" text-anchor="end" fill="#0b0a12" font-size="10.5" font-weight="800">99/99</text>
+
+    <line x1="42" y1="336" x2="438" y2="336" stroke="#4c4669" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="46" y="360" fill="#9b97b8" font-size="11.5" font-weight="700">LVL. 2026</text>
+    <text x="434" y="360" text-anchor="end" fill="#a78bfa" font-size="11.5" font-weight="700">DEVELOPER</text>
+  </g>
+
+    <g class="rpg-box">
+    <rect x="24" y="410" width="432" height="390" rx="2.0" fill="#0b0a12" fill-opacity="0.94" stroke="#f5f2eb" stroke-width="2.4"/>
+    <rect x="29" y="415" width="422" height="380" rx="1.0" fill="none" stroke="#f5f2eb" stroke-width="1" opacity="0.65"/>
+    <path d="M 23 418 L 23 409 L 32 409 M 448 409 L 457 409 L 457 418 M 23 792 L 23 801 L 32 801 M 448 801 L 457 801 L 457 792" fill="none" stroke="#a78bfa" stroke-width="2" opacity="0.95"/>
+  </g>
+  <text x="42" y="444" fill="#7dd3fc" font-size="13" font-weight="700">▸ reza@widyatamax ~ status</text>
+  <line x1="40" y1="458" x2="440" y2="458" stroke="#4c4669" stroke-width="1.1" stroke-dasharray="4 4"/>
+    <text x="42" y="486.0" fill="#a78bfa" font-size="12.5" font-weight="700">NAME</text>
+  <text x="138" y="486.0" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="486.0" fill="#f5f2eb" font-size="12.5" font-weight="600">Reza Widya Utama</text>  <text x="42" y="514.5" fill="#a78bfa" font-size="12.5" font-weight="700">HANDLE</text>
+  <text x="138" y="514.5" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="514.5" fill="#a78bfa" font-size="12.5" font-weight="600">@WidyatamaX</text>  <text x="42" y="543.0" fill="#a78bfa" font-size="12.5" font-weight="700">ROLE</text>
+  <text x="138" y="543.0" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="543.0" fill="#7dd3fc" font-size="12.5" font-weight="600">Software Dev · Motion &amp; 3D</text>  <text x="42" y="571.5" fill="#a78bfa" font-size="12.5" font-weight="700">ACADEMIC</text>
+  <text x="138" y="571.5" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="571.5" fill="#fcd34d" font-size="12.5" font-weight="600">Animal Science - UNDIP S5</text>  <text x="42" y="600.0" fill="#a78bfa" font-size="12.5" font-weight="700">PLATFORMS</text>
+  <text x="138" y="600.0" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="600.0" fill="#f5f2eb" font-size="12.5" font-weight="600">PWA · Tauri v2 · Capacitor</text>  <text x="42" y="628.5" fill="#a78bfa" font-size="12.5" font-weight="700">LANGUAGES</text>
+  <text x="138" y="628.5" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="628.5" fill="#f5f2eb" font-size="12.5" font-weight="600">TS · Rust · Python · JS</text>  <text x="42" y="657.0" fill="#a78bfa" font-size="12.5" font-weight="700">CREATIVE</text>
+  <text x="138" y="657.0" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="657.0" fill="#f472b6" font-size="12.5" font-weight="600">AE · Premiere · Blender</text>  <text x="42" y="685.5" fill="#a78bfa" font-size="12.5" font-weight="700">AI AGENTS</text>
+  <text x="138" y="685.5" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="685.5" fill="#a78bfa" font-size="11.0" font-weight="600">Gemini · Antigravity · OpenCode · Hermes</text>  <text x="42" y="714.0" fill="#a78bfa" font-size="12.5" font-weight="700">HOBBY</text>
+  <text x="138" y="714.0" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="714.0" fill="#86efac" font-size="12.5" font-weight="600">Electric Guitar ✦</text>  <text x="42" y="742.5" fill="#a78bfa" font-size="12.5" font-weight="700">LOCATION</text>
+  <text x="138" y="742.5" fill="#4c4669" font-size="12.5">:</text>
+  <text x="152" y="742.5" fill="#fcd34d" font-size="12.5" font-weight="600">Semarang, Indonesia</text>
+  <rect x="42" y="776" width="24" height="11" rx="1.5" fill="#f5f2eb"/>
+  <rect x="74" y="776" width="24" height="11" rx="1.5" fill="#a78bfa"/>
+  <rect x="106" y="776" width="24" height="11" rx="1.5" fill="#8b80f9"/>
+  <rect x="138" y="776" width="24" height="11" rx="1.5" fill="#7dd3fc"/>
+  <rect x="170" y="776" width="24" height="11" rx="1.5" fill="#86efac"/>
+  <rect x="202" y="776" width="24" height="11" rx="1.5" fill="#fcd34d"/>
+  <rect x="234" y="776" width="24" height="11" rx="1.5" fill="#f472b6"/>
+  <rect x="266" y="776" width="24" height="11" rx="1.5" fill="#fb7185"/>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="388" height="236" viewBox="0 0 388 236" role="img" aria-label="SIGNAL_02 IN THE LAB - Animated Radar Prototype Card">
+  <title>SIGNAL_02 IN THE LAB - Animated Radar Prototype Card</title>
+  <defs>
+    <linearGradient id="ps2-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090810"/>
+      <stop offset="52%" stop-color="#141028"/>
+      <stop offset="100%" stop-color="#0c0a16"/>
+    </linearGradient>
+    <radialGradient id="ps2-nebula-l" cx="20%" cy="26%" r="58%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="#8b80f9" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#0b0a12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ps2-nebula-r" cx="84%" cy="76%" r="54%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.19"/>
+      <stop offset="65%" stop-color="#f472b6" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b0a12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ps2-shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#f5f2eb" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ps2-vscan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="ps2-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#f5f2eb" opacity="0.075"/>
+    </pattern>
+    <pattern id="ps2-scan" width="4" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="4" y2="0" stroke="#f5f2eb" stroke-width="0.6" opacity="0.028"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .rad { animation: rd 4.2s linear infinite; transform-origin: 318px 158px; }
+    .np1 { animation: np 1.8s ease-in-out infinite; }
+    .np2 { animation: np 1.8s ease-in-out infinite 0.6s; }
+    .np3 { animation: np 1.8s ease-in-out infinite 1.2s; }
+    .scn { animation: sc 4.0s linear infinite; }
+    @keyframes rd { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes np { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    @keyframes sc { 0% { transform: translateY(-20px); } 100% { transform: translateY(240px); } }
+  </style>
+  <clipPath id="ps2-c"><rect width="388" height="236" rx="8"/></clipPath>
+  <g clip-path="url(#ps2-c)">
+    <rect width="388" height="236" fill="url(#ps2-bg)"/>
+    <rect width="388" height="236" fill="url(#ps2-dots)"/>
+      <g class="rpg-box">
+    <rect x="6" y="6" width="376" height="224" rx="2.0" fill="#0b0a12" fill-opacity="0.94" stroke="#f5f2eb" stroke-width="2.1"/>
+    <rect x="10.5" y="10.5" width="367.0" height="215.0" rx="1.0" fill="none" stroke="#f5f2eb" stroke-width="1" opacity="0.65"/>
+    <path d="M 5 14 L 5 5 L 14 5 M 374 5 L 383 5 L 383 14 M 5 222 L 5 231 L 14 231 M 374 231 L 383 231 L 383 222" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.95"/>
+  </g>
+    <rect x="12" y="0" width="364" height="20" fill="url(#ps2-vscan)" class="scn"/>
+
+    <rect x="24" y="24" width="204" height="21" rx="2" fill="#110f1d" stroke="#7dd3fc" stroke-width="1"/>
+    <circle cx="36" cy="34.5" r="3.2" fill="#86efac" class="np1"/>
+    <text x="46" y="38.2" fill="#7dd3fc" font-size="9.5" font-weight="700">[SIGNAL_02 // IN THE LAB]</text>
+    <text x="362" y="38" text-anchor="end" fill="#fcd34d" font-size="9.5">WIP</text>
+
+    <text x="24" y="78" fill="#f5f2eb" font-size="20" font-weight="800" class="sans">Lab Prototypes</text>
+    <text x="24" y="100" fill="#9b97b8" font-size="11.5">Offline utilities, multi-agent AI</text>
+    <text x="24" y="116" fill="#9b97b8" font-size="11.5">orchestration &amp; strategic tools.</text>
+
+    <circle cx="31" cy="142" r="3.2" fill="#86efac" class="np1"/>
+    <text x="42" y="145.5" fill="#f5f2eb" font-size="11">Local-first utility engines</text>
+    <circle cx="31" cy="164" r="3.2" fill="#a78bfa" class="np2"/>
+    <text x="42" y="167.5" fill="#f5f2eb" font-size="11">Multi-agent orchestration</text>
+    <circle cx="31" cy="186" r="3.2" fill="#7dd3fc" class="np3"/>
+    <text x="42" y="189.5" fill="#f5f2eb" font-size="11">Interactive strategic tools</text>
+
+    <!-- Live Rotating Radar with Expanding Target Ping Ripples -->
+    <circle cx="318" cy="158" r="38" fill="#110f1d" stroke="#4c4669" stroke-width="1.2"/>
+    <circle cx="318" cy="158" r="24" fill="none" stroke="#4c4669" stroke-width="0.9" stroke-dasharray="2 3"/>
+    <circle cx="318" cy="158" r="10" fill="none" stroke="#86efac" stroke-width="0.9">
+      <animate attributeName="r" values="6;36" dur="2.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.7;0" dur="2.6s" repeatCount="indefinite"/>
+    </circle>
+    <line x1="280" y1="158" x2="356" y2="158" stroke="#4c4669" stroke-width="0.8"/>
+    <line x1="318" y1="120" x2="318" y2="196" stroke="#4c4669" stroke-width="0.8"/>
+    <g class="rad">
+      <path d="M 318 158 L 318 120 A 38 38 0 0 1 350 138 Z" fill="#86efac" opacity="0.3"/>
+      <line x1="318" y1="158" x2="318" y2="120" stroke="#86efac" stroke-width="1.8"/>
+    </g>
+    <circle cx="336" cy="144" r="3.0" fill="#fcd34d" class="np1"/>
+    <circle cx="303" cy="172" r="2.8" fill="#7dd3fc" class="np2"/>
+    <circle cx="334" cy="174" r="2.5" fill="#f472b6" class="np3"/>
+    <circle cx="318" cy="158" r="2.6" fill="#f5f2eb"/>
+
+    <text x="24" y="214" fill="#fcd34d" font-size="9.2" font-weight="700">[CLASSIFIED / WORK IN PROGRESS]</text>
+  </g>
+</svg>

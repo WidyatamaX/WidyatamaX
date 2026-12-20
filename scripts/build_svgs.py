@@ -1,89 +1,45 @@
 #!/usr/bin/env python3
 """
-Dual-theme editorial animated SVG generator for @WidyatamaX (Reza Widya Utama / Widyatama).
-Generates cohesive Dark and Light SVGs into assets/dark/ and assets/light/.
-Pure SVG + GPU-friendly CSS @keyframes and SMIL animations (zero JS, GitHub-safe).
+Full-Motion Dark Nightscape & RPG-Box SVG generator for @WidyatamaX (Reza Widya Utama).
+Responsive desktop (1200px) and mobile (480px) GitHub-safe animated SVGs.
+Pure SVG + GPU-friendly CSS @keyframes and SMIL animations (zero JS, zero external fonts).
 """
 
 from __future__ import annotations
 
 import base64
 import html
-import json
 import math
-import os
-from datetime import datetime, timezone
 from pathlib import Path
-import urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 SCRIPTS = Path(__file__).resolve().parent
 
-FONT_DISPLAY = "Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif"
-FONT_SANS = "'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif"
-FONT_MONO = "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-
-# Dual-theme token palettes anchored on Deep Forest Green, Sage Green, Warm Ivory, Muted Gold
-THEMES: dict[str, dict[str, str]] = {
-    "dark": {
-        "bg": "#0B1211",
-        "bg_alt": "#101B19",
-        "forest": "#142B27",
-        "sage": "#24483D",
-        "sage_soft": "#2F5E50",
-        "card": "#101B18",
-        "card_inner": "#0D1614",
-        "glass": "#142B27",
-        "glass_stroke": "#2E564B",
-        "ivory": "#F5F4EF",
-        "text": "#F5F4EF",
-        "text_sub": "#C8D3CE",
-        "muted": "#8FA69D",
-        "dim": "#4A665D",
-        "gold": "#D5A45C",
-        "gold_soft": "#E6C285",
-        "gold_dim": "#7A5D33",
-        "border": "#27433B",
-        "border_hi": "#D5A45C",
-        "emerald_led": "#5AD4A2",
-        "amber_led": "#E3B265",
-        "grid_op": "0.18",
-        "mesh_op": "0.42",
-        "shadow_op": "0.45",
-        "plate_bg": "#F5F4EF",
-        "plate_ring": "#D5A45C",
-    },
-    "light": {
-        "bg": "#F7F6F2",
-        "bg_alt": "#EFECE4",
-        "forest": "#142B27",
-        "sage": "#24483D",
-        "sage_soft": "#2D5B4D",
-        "card": "#FFFFFF",
-        "card_inner": "#F5F4EF",
-        "glass": "#FAF9F5",
-        "glass_stroke": "#D8D4C7",
-        "ivory": "#F5F4EF",
-        "text": "#142B27",
-        "text_sub": "#24483D",
-        "muted": "#536961",
-        "dim": "#98A69F",
-        "gold": "#B5833B",
-        "gold_soft": "#D5A45C",
-        "gold_dim": "#DFC597",
-        "border": "#D9D5C9",
-        "border_hi": "#B5833B",
-        "emerald_led": "#1E8E63",
-        "amber_led": "#B5833B",
-        "grid_op": "0.35",
-        "mesh_op": "0.24",
-        "shadow_op": "0.08",
-        "plate_bg": "#F5F4EF",
-        "plate_ring": "#B5833B",
-    },
+# --- Dark Nightscape RPG Palette ---
+C = {
+    "void": "#0b0a12",
+    "deep": "#110f1d",
+    "panel": "#151226",
+    "card": "#1b1730",
+    "white": "#f5f2eb",
+    "ivory": "#f5f4ef",
+    "muted": "#9b97b8",
+    "dim": "#4c4669",
+    "grid": "#2a2444",
+    "lavender": "#a78bfa",
+    "periwinkle": "#8b80f9",
+    "sky": "#7dd3fc",
+    "rose": "#f472b6",
+    "crimson": "#fb7185",
+    "mint": "#86efac",
+    "amber": "#fcd34d",
+    "gold": "#d5a45c",
 }
+
+FONT_MONO = "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+FONT_SANS = "'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif"
 
 
 def esc(text: str) -> str:
@@ -91,150 +47,12 @@ def esc(text: str) -> str:
 
 
 def load_undip_data_uri() -> str:
-    for candidate in ("undip_emblem.png", "undip_logo.png"):
-        p = SCRIPTS / candidate
+    for name in ("undip_emblem.png", "undip_logo.png"):
+        p = SCRIPTS / name
         if p.exists():
             b64 = base64.b64encode(p.read_bytes()).decode("ascii")
             return f"data:image/png;base64,{b64}"
-    raise FileNotFoundError("Missing scripts/undip_emblem.png")
-
-
-def load_telemetry() -> dict:
-    """Load GitHub telemetry from live GraphQL (when GITHUB_TOKEN is set) or snapshot JSON."""
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    user = os.environ.get("GITHUB_USERNAME", "WidyatamaX").strip()
-    snapshot_path = SCRIPTS / "telemetry_snapshot.json"
-    raw = None
-
-    if token:
-        query = """
-        query($login: String!) {
-          user(login: $login) {
-            followers { totalCount }
-            repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, first: 100) {
-              totalCount
-              nodes {
-                name
-                stargazerCount
-                forkCount
-                languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
-                  edges {
-                    size
-                    node { name }
-                  }
-                }
-              }
-            }
-            contributionsCollection {
-              totalCommitContributions
-              restrictedContributionsCount
-              totalPullRequestContributions
-              totalIssueContributions
-              contributionCalendar {
-                totalContributions
-                weeks {
-                  contributionDays {
-                    date
-                    contributionCount
-                  }
-                }
-              }
-            }
-          }
-        }
-        """
-        payload = json.dumps({"query": query, "variables": {"login": user}}).encode("utf-8")
-        req = urllib.request.Request(
-            "https://api.github.com/graphql",
-            data=payload,
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-                "User-Agent": "WidyatamaX-Profile-Builder",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-                snapshot_path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
-        except Exception as exc:
-            print(f"Warning: live GraphQL fetch failed ({exc}), falling back to snapshot")
-
-    if raw is None and snapshot_path.exists():
-        raw = json.loads(snapshot_path.read_text(encoding="utf-8-sig"))
-
-    # Parse safely with resilient defaults
-    total_contribs = 140
-    total_commits = 135
-    total_prs = 0
-    total_issues = 0
-    public_repos = 3
-    weekly_counts: list[int] = [0] * 26
-    lang_totals: dict[str, int] = {"TypeScript": 62, "Rust": 16, "JavaScript": 10, "CSS": 7, "Python": 5}
-    best_streak = 0
-    active_days = 0
-
-    if raw and "data" in raw and raw["data"].get("user"):
-        u = raw["data"]["user"]
-        cc = u.get("contributionsCollection", {})
-        cal = cc.get("contributionCalendar", {})
-        total_contribs = int(cal.get("totalContributions", 0))
-        total_commits = int(cc.get("totalCommitContributions", 0)) + int(cc.get("restrictedContributionsCount", 0))
-        total_prs = int(cc.get("totalPullRequestContributions", 0))
-        total_issues = int(cc.get("totalIssueContributions", 0))
-
-        repos_obj = u.get("repositories", {})
-        public_repos = int(repos_obj.get("totalCount", 0))
-
-        # Language aggregation across public non-fork repos (excluding profile SVG generator noise if needed)
-        langs: dict[str, int] = {}
-        for node in repos_obj.get("nodes", []):
-            if not node:
-                continue
-            for edge in node.get("languages", {}).get("edges", []):
-                lname = edge["node"]["name"]
-                if lname in {"HTML", "Makefile", "Shell"}:
-                    continue
-                langs[lname] = langs.get(lname, 0) + int(edge["size"])
-        if langs:
-            lang_totals = langs
-
-        weeks = cal.get("weeks", [])
-        all_days = [d for w in weeks for d in w.get("contributionDays", [])]
-        cur = 0
-        for d in all_days:
-            cnt = int(d.get("contributionCount", 0))
-            if cnt > 0:
-                active_days += 1
-                cur += 1
-                if cur > best_streak:
-                    best_streak = cur
-            else:
-                cur = 0
-
-        recent_weeks = weeks[-26:] if len(weeks) >= 26 else weeks
-        weekly_counts = [sum(int(d.get("contributionCount", 0)) for d in w.get("contributionDays", [])) for w in recent_weeks]
-        while len(weekly_counts) < 26:
-            weekly_counts.insert(0, 0)
-
-    # Top 4 languages percentage
-    sorted_langs = sorted(lang_totals.items(), key=lambda kv: kv[1], reverse=True)[:4]
-    lsum = max(1, sum(v for _, v in sorted_langs))
-    top_langs = [(k, round(v * 100.0 / lsum, 1)) for k, v in sorted_langs]
-
-    now_str = datetime.now(timezone.utc).strftime("%b %Y")
-    return {
-        "total_contribs": total_contribs,
-        "total_commits": total_commits,
-        "total_prs": total_prs,
-        "total_issues": total_issues,
-        "public_repos": public_repos,
-        "best_streak": max(best_streak, 1),
-        "active_days": active_days,
-        "weekly_counts": weekly_counts,
-        "top_langs": top_langs,
-        "updated_label": now_str,
-    }
+    raise FileNotFoundError("Missing UNDIP emblem PNG in scripts/")
 
 
 def svg_wrap(width: int, height: int, label: str, defs: str, styles: str, body: str) -> str:
@@ -244,9 +62,8 @@ def svg_wrap(width: int, height: int, label: str, defs: str, styles: str, body: 
         f"  <title>{esc(label)}</title>\n"
         f"  <defs>\n{defs}\n  </defs>\n"
         f"  <style>\n"
-        f"    text {{ font-family: {FONT_SANS}; }}\n"
-        f"    .serif {{ font-family: {FONT_DISPLAY}; }}\n"
-        f"    .mono {{ font-family: {FONT_MONO}; }}\n"
+        f"    text {{ font-family: {FONT_MONO}; }}\n"
+        f"    .sans {{ font-family: {FONT_SANS}; }}\n"
         f"    @media (prefers-reduced-motion: reduce) {{\n"
         f"      * {{ animation: none !important; transition: none !important; }}\n"
         f"    }}\n"
@@ -257,957 +74,1800 @@ def svg_wrap(width: int, height: int, label: str, defs: str, styles: str, body: 
     )
 
 
-def surface_defs(uid: str, t: dict[str, str], is_dark: bool) -> str:
-    c1 = "#0B1211" if is_dark else "#F7F6F2"
-    c2 = "#11221E" if is_dark else "#F0EDE5"
-    c3 = "#0E1917" if is_dark else "#F7F6F2"
-    glow1 = "#24483D" if is_dark else "#D5A45C"
-    glow2 = "#D5A45C" if is_dark else "#24483D"
-    grid_col = "#2B4A41" if is_dark else "#CFC9BA"
+def common_bg_defs(uid: str) -> str:
     return f"""    <linearGradient id="{uid}-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{c1}"/>
-      <stop offset="55%" stop-color="{c2}"/>
-      <stop offset="100%" stop-color="{c3}"/>
+      <stop offset="0%" stop-color="#090810"/>
+      <stop offset="52%" stop-color="#141028"/>
+      <stop offset="100%" stop-color="#0c0a16"/>
     </linearGradient>
-    <radialGradient id="{uid}-mesh-a" cx="18%" cy="22%" r="58%">
-      <stop offset="0%" stop-color="{glow1}" stop-opacity="{t['mesh_op']}"/>
-      <stop offset="100%" stop-color="{c1}" stop-opacity="0"/>
+    <radialGradient id="{uid}-nebula-l" cx="20%" cy="26%" r="58%">
+      <stop offset="0%" stop-color="{C['lavender']}" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="{C['periwinkle']}" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="{C['void']}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="{uid}-mesh-b" cx="86%" cy="78%" r="52%">
-      <stop offset="0%" stop-color="{glow2}" stop-opacity="{0.18 if is_dark else 0.14}"/>
-      <stop offset="100%" stop-color="{c1}" stop-opacity="0"/>
+    <radialGradient id="{uid}-nebula-r" cx="84%" cy="76%" r="54%">
+      <stop offset="0%" stop-color="{C['sky']}" stop-opacity="0.19"/>
+      <stop offset="65%" stop-color="{C['rose']}" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="{C['void']}" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="{uid}-gold-line" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['gold']}" stop-opacity="0"/>
-      <stop offset="25%" stop-color="{t['gold']}" stop-opacity="0.85"/>
-      <stop offset="50%" stop-color="{t['gold_soft']}" stop-opacity="1"/>
-      <stop offset="75%" stop-color="{t['gold']}" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="{t['gold']}" stop-opacity="0"/>
-    </linearGradient>
     <linearGradient id="{uid}-shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['gold']}" stop-opacity="0"/>
-      <stop offset="48%" stop-color="{t['gold_soft']}" stop-opacity="0.55"/>
-      <stop offset="52%" stop-color="{t['ivory']}" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="{t['gold']}" stop-opacity="0"/>
+      <stop offset="0%" stop-color="{C['lavender']}" stop-opacity="0"/>
+      <stop offset="45%" stop-color="{C['sky']}" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="{C['white']}" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="{C['lavender']}" stop-opacity="0"/>
     </linearGradient>
-    <pattern id="{uid}-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="{grid_col}" stroke-width="0.7" opacity="{t['grid_op']}"/>
+    <linearGradient id="{uid}-vscan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="{C['sky']}" stop-opacity="0"/>
+      <stop offset="50%" stop-color="{C['lavender']}" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="{C['sky']}" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="{uid}-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="{C['white']}" opacity="0.075"/>
+    </pattern>
+    <pattern id="{uid}-scan" width="4" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="4" y2="0" stroke="{C['white']}" stroke-width="0.6" opacity="0.028"/>
     </pattern>"""
 
 
-# =====================================================================
-# 1. ANIMATED HERO BANNER (1200x410) - UNDIP MEDALLION + ANIMATED GUITAR
-# =====================================================================
-def build_hero(theme_name: str, undip_uri: str) -> str:
-    t = THEMES[theme_name]
-    is_dark = theme_name == "dark"
-    uid = f"hero-{theme_name}"
-
-    defs = surface_defs(uid, t, is_dark) + f"""
-    <clipPath id="{uid}-clip">
-      <rect x="0" y="0" width="1200" height="410" rx="18"/>
-    </clipPath>
-    <clipPath id="{uid}-medallion-clip">
-      <circle cx="835" cy="148" r="54"/>
-    </clipPath>
-    <linearGradient id="{uid}-card-glass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{'#18332E' if is_dark else '#FFFFFF'}" stop-opacity="{0.76 if is_dark else 0.92}"/>
-      <stop offset="100%" stop-color="{'#0D1816' if is_dark else '#F4F1E8'}" stop-opacity="{0.86 if is_dark else 0.96}"/>
-    </linearGradient>
-    <linearGradient id="{uid}-neck" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{'#1B3630' if is_dark else '#1A352F'}"/>
-      <stop offset="50%" stop-color="{'#24483D' if is_dark else '#24483D'}"/>
-      <stop offset="100%" stop-color="{'#142B27' if is_dark else '#142B27'}"/>
-    </linearGradient>"""
-
-    styles = f"""    .mesh-drift {{ animation: meshDrift 14s ease-in-out infinite alternate; }}
-    .grid-drift {{ animation: gridDrift 22s linear infinite; }}
-    .gold-sweep {{ animation: goldSweep 5.5s ease-in-out infinite; }}
-    .led-pulse {{ animation: ledPulse 2.4s ease-in-out infinite; }}
-    .ring-spin {{ animation: spinSlow 36s linear infinite; transform-origin: 835px 148px; }}
-    .ring-spin-rev {{ animation: spinRev 28s linear infinite; transform-origin: 835px 148px; }}
-    .harm-wave-1 {{ animation: waveDash 5.2s linear infinite; }}
-    .harm-wave-2 {{ animation: waveDash 7.6s linear infinite reverse; }}
-    .str-1 {{ animation: vibA 2.2s ease-in-out infinite; transform-origin: 960px 104px; }}
-    .str-2 {{ animation: vibB 2.5s ease-in-out infinite 0.18s; transform-origin: 960px 116px; }}
-    .str-3 {{ animation: vibA 2.8s ease-in-out infinite 0.36s; transform-origin: 960px 128px; }}
-    .str-4 {{ animation: vibB 3.1s ease-in-out infinite 0.54s; transform-origin: 960px 140px; }}
-    .str-5 {{ animation: vibA 3.4s ease-in-out infinite 0.72s; transform-origin: 960px 152px; }}
-    .str-6 {{ animation: vibB 3.8s ease-in-out infinite 0.90s; transform-origin: 960px 164px; }}
-    .ring-rip-1 {{ animation: ripple 3.8s ease-out infinite; transform-origin: 1020px 266px; }}
-    .ring-rip-2 {{ animation: ripple 3.8s ease-out infinite 1.9s; transform-origin: 1020px 266px; }}
-
-    @keyframes meshDrift {{
-      0% {{ transform: translate(0px, 0px) scale(1); }}
-      100% {{ transform: translate(18px, -10px) scale(1.04); }}
-    }}
-    @keyframes gridDrift {{
-      0% {{ transform: translate(0px, 0px); }}
-      100% {{ transform: translate(32px, 32px); }}
-    }}
-    @keyframes goldSweep {{
-      0% {{ transform: translateX(-420px); opacity: 0; }}
-      18% {{ opacity: 0.9; }}
-      82% {{ opacity: 0.9; }}
-      100% {{ transform: translateX(1260px); opacity: 0; }}
-    }}
-    @keyframes ledPulse {{
-      0%, 100% {{ opacity: 1; transform: scale(1); }}
-      50% {{ opacity: 0.38; transform: scale(0.84); }}
-    }}
-    @keyframes spinSlow {{
-      from {{ transform: rotate(0deg); }}
-      to {{ transform: rotate(360deg); }}
-    }}
-    @keyframes spinRev {{
-      from {{ transform: rotate(360deg); }}
-      to {{ transform: rotate(0deg); }}
-    }}
-    @keyframes waveDash {{
-      from {{ stroke-dashoffset: 0; }}
-      to {{ stroke-dashoffset: -120; }}
-    }}
-    @keyframes vibA {{
-      0%, 100% {{ transform: translateY(0px); opacity: 0.85; }}
-      25% {{ transform: translateY(-1.8px); opacity: 1; }}
-      50% {{ transform: translateY(1.6px); opacity: 0.92; }}
-      75% {{ transform: translateY(-1.0px); opacity: 1; }}
-    }}
-    @keyframes vibB {{
-      0%, 100% {{ transform: translateY(0px); opacity: 0.82; }}
-      30% {{ transform: translateY(1.9px); opacity: 1; }}
-      60% {{ transform: translateY(-1.6px); opacity: 0.92; }}
-      85% {{ transform: translateY(0.9px); opacity: 1; }}
-    }}
-    @keyframes ripple {{
-      0% {{ transform: scale(0.75); opacity: 0.65; }}
-      100% {{ transform: scale(1.65); opacity: 0; }}
-    }}"""
-
-    # Six vibrating editorial guitar strings running across the right composition (from acoustic/electric hybrid soundhole through neck to headstock)
-    # Build an editorial minimalist guitar composition on the right (x: 735..1160)
-    # Top-left of right panel: UNDIP Official Medallion Housing (cx=835, cy=148)
-    # Bottom-right & right edge: Editorial Minimalist Guitar Silhouette + Fretboard + 6 Vibrating Strings + Harmonic Waves
-    string_ys = [242, 251, 260, 269, 278, 287]
-    string_widths = [0.95, 1.1, 1.25, 1.45, 1.65, 1.9]
-    strings_svg = []
-    for idx, (sy, sw) in enumerate(zip(string_ys, string_widths), start=1):
-        col = t["gold_soft"] if idx <= 3 else t["gold"]
-        # Plucked sinusoidal animation via SMIL + CSS vertical shimmer for rich guitar string resonance
-        amp = 2.8 if idx % 2 == 1 else -2.6
-        mid_x = 928
-        d_flat = f"M 762 {sy} Q {mid_x} {sy} 1122 {sy}"
-        d_up = f"M 762 {sy} Q {mid_x} {sy - amp:.1f} 1122 {sy}"
-        d_dn = f"M 762 {sy} Q {mid_x} {sy + amp:.1f} 1122 {sy}"
-        dur = f"{1.8 + idx * 0.28:.2f}s"
-        strings_svg.append(
-            f'      <path d="{d_flat}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linecap="round" opacity="0.92">\n'
-            f'        <animate attributeName="d" values="{d_flat};{d_up};{d_dn};{d_flat}" dur="{dur}" repeatCount="indefinite"/>\n'
-            f"      </path>"
+def rpg_box(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    fill: str = C["void"],
+    border: str = C["white"],
+    outer_w: float = 2.5,
+    inset: float = 5.0,
+    radius: float = 2.0,
+    fill_opacity: float = 0.94,
+    corners: bool = False,
+    corner_col: str = C["lavender"],
+) -> str:
+    ticks = ""
+    if corners:
+        t = 8
+        ticks = (
+            f'\n    <path d="M {x-1} {y+t} L {x-1} {y-1} L {x+t} {y-1} '
+            f'M {x+w-t} {y-1} L {x+w+1} {y-1} L {x+w+1} {y+t} '
+            f'M {x-1} {y+h-t} L {x-1} {y+h+1} L {x+t} {y+h+1} '
+            f'M {x+w-t} {y+h+1} L {x+w+1} {y+h+1} L {x+w+1} {y+h-t}" '
+            f'fill="none" stroke="{corner_col}" stroke-width="2" opacity="0.95"/>'
         )
-
-    # Fret lines along guitar neck (x: 775..935)
-    frets_svg = []
-    for fx in (790, 816, 844, 874, 906, 940):
-        frets_svg.append(
-            f'      <line x1="{fx}" y1="236" x2="{fx}" y2="293" stroke="{t["ivory"]}" stroke-width="1.1" opacity="0.28"/>'
-        )
-    # Fret inlays (gold dots)
-    inlays_svg = (
-        f'      <circle cx="830" cy="264.5" r="2.6" fill="{t["gold_soft"]}" opacity="0.72"/>\n'
-        f'      <circle cx="890" cy="264.5" r="2.6" fill="{t["gold_soft"]}" opacity="0.72"/>\n'
-        f'      <circle cx="923" cy="252" r="2.1" fill="{t["gold_soft"]}" opacity="0.65"/>\n'
-        f'      <circle cx="923" cy="277" r="2.1" fill="{t["gold_soft"]}" opacity="0.65"/>'
+    return (
+        f'  <g class="rpg-box">\n'
+        f'    <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" '
+        f'fill="{fill}" fill-opacity="{fill_opacity}" stroke="{border}" stroke-width="{outer_w}"/>\n'
+        f'    <rect x="{x + inset}" y="{y + inset}" width="{w - inset * 2}" height="{h - inset * 2}" '
+        f'rx="{max(0.0, radius - 1)}" fill="none" stroke="{border}" stroke-width="1" opacity="0.65"/>'
+        f"{ticks}\n"
+        f"  </g>"
     )
 
-    # Tuning pegs on minimalist headstock (left end of horizontal neck: x=712..762)
-    pegs_svg = []
-    for px in (720, 734, 748):
-        pegs_svg.append(f'      <circle cx="{px}" cy="233" r="3.4" fill="{t["gold"]}" stroke="{t["forest"]}" stroke-width="1"/>')
-        pegs_svg.append(f'      <circle cx="{px}" cy="296" r="3.4" fill="{t["gold"]}" stroke="{t["forest"]}" stroke-width="1"/>')
 
-    # Harmonic wave curves behind strings
-    wave_1 = "M 710 338 Q 760 322 810 338 T 910 338 T 1010 338 T 1110 338 T 1170 338"
-    wave_2 = "M 710 352 Q 755 366 800 352 T 890 352 T 980 352 T 1070 352 T 1170 352"
-
-    # Focus chips on left bottom
-    chips = [
-        ("Open-Source Dev", t["emerald_led"]),
-        ("Agri-Tech Builder", t["gold"]),
-        ("AI Multi-Agent", t["sage_soft"] if not is_dark else "#6EC6A8"),
-        ("Motion & 3D", t["gold_soft"]),
+def star4(cx: float, cy: float, r: float, fill: str = C["white"], opacity: float = 0.9, cls: str = "") -> str:
+    ir = r * 0.28
+    pts = [
+        (cx, cy - r),
+        (cx + ir, cy - ir),
+        (cx + r, cy),
+        (cx + ir, cy + ir),
+        (cx, cy + r),
+        (cx - ir, cy + ir),
+        (cx - r, cy),
+        (cx - ir, cy - ir),
     ]
-    chip_svgs = []
-    cx = 56
-    for lbl, dot_col in chips:
-        cw = len(lbl) * 7.6 + 34
-        chip_svgs.append(
-            f'  <g>\n'
-            f'    <rect x="{cx}" y="328" width="{cw:.0f}" height="32" rx="16" fill="{t["card_inner"]}" stroke="{t["border"]}" stroke-width="1.2"/>\n'
-            f'    <circle cx="{cx + 15}" cy="344" r="3.5" fill="{dot_col}"/>\n'
-            f'    <text x="{cx + 26}" y="348.5" fill="{t["text_sub"]}" font-size="12" font-weight="600">{esc(lbl)}</text>\n'
-            f"  </g>"
-        )
-        cx += cw + 10
+    pstr = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+    c_attr = f' class="{cls}" style="transform-origin: {cx:.1f}px {cy:.1f}px;"' if cls else ""
+    return f'<polygon points="{pstr}" fill="{fill}" opacity="{opacity}"{c_attr}/>'
 
-    body = f"""  <g clip-path="url(#{uid}-clip)">
-    <!-- Base editorial surface + drifting grid + atmospheric mesh -->
-    <rect width="1200" height="410" fill="url(#{uid}-bg)"/>
-    <g class="grid-drift" opacity="0.9">
-      <rect x="-32" y="-32" width="1264" height="474" fill="url(#{uid}-grid)"/>
-    </g>
-    <g class="mesh-drift">
-      <rect width="1200" height="410" fill="url(#{uid}-mesh-a)"/>
-      <rect width="1200" height="410" fill="url(#{uid}-mesh-b)"/>
-    </g>
 
-    <!-- Editorial outer & inner architectural rules -->
-    <rect x="1" y="1" width="1198" height="408" rx="17" fill="none" stroke="{t['border']}" stroke-width="1.5"/>
-    <line x1="48" y1="58" x2="1152" y2="58" stroke="{t['border']}" stroke-width="1"/>
-    <rect x="0" y="57.2" width="380" height="1.8" fill="url(#{uid}-shimmer)" class="gold-sweep"/>
-
-    <!-- Top Editorial Masthead Bar -->
-    <circle cx="58" cy="34" r="4.5" fill="{t['emerald_led']}" class="led-pulse" style="transform-origin: 58px 34px;"/>
-    <text x="72" y="38" fill="{t['muted']}" font-size="11.5" font-weight="600" letter-spacing="1.4" class="mono">WIDYATAMAX  /  PUBLISHER: WIDYATAMA</text>
-    <text x="1150" y="38" text-anchor="end" fill="{t['gold']}" font-size="11.5" font-weight="600" letter-spacing="1.2" class="mono">SEMARANG, INDONESIA  -  DEC 2026</text>
-
-    <!-- LEFT COLUMN: Typography & Identity -->
-    <text x="56" y="114" fill="{t['gold']}" font-size="12.5" font-weight="700" letter-spacing="2.2" class="mono">ENGINEERING  ·  AGRI-TECH  ·  CREATIVE MOTION</text>
-    <text x="54" y="176" fill="{t['text']}" font-size="52" font-weight="700" letter-spacing="-0.6" class="serif">Reza Widya Utama</text>
-
-    <!-- Shimmering Muted Gold Accent Bar -->
-    <rect x="56" y="194" width="220" height="2.4" rx="1.2" fill="url(#{uid}-gold-line)"/>
-
-    <text x="56" y="232" fill="{t['text_sub']}" font-size="17" font-weight="500">Building offline-first software, precision livestock tools, and</text>
-    <text x="56" y="256" fill="{t['text_sub']}" font-size="17" font-weight="500">agentic AI workflows from Semarang to open-source communities.</text>
-
-    <text x="56" y="294" fill="{t['muted']}" font-size="13.5" class="mono">S1 Peternakan (Animal Science) - FPP Universitas Diponegoro - Sem. 5</text>
-
-    {"".join(chip_svgs)}
-
-    <!-- RIGHT COMPOSITION: Liquid Glass Frame housing Official UNDIP Emblem + Animated Guitar -->
-    <rect x="688" y="76" width="464" height="304" rx="16" fill="url(#{uid}-card-glass)" stroke="{t['glass_stroke']}" stroke-width="1.3"/>
-    <!-- Subtle inner top highlight (liquid glass bevel) -->
-    <line x1="708" y1="77.2" x2="1132" y2="77.2" stroke="{t['ivory']}" stroke-width="1" opacity="{0.18 if is_dark else 0.75}"/>
-
-    <!-- TOP SECTION OF RIGHT PANEL: Official UNDIP Medallion with Warm Ivory Protective Plate -->
-    <g>
-      <!-- Outer rotating editorial gold compass ring -->
-      <circle cx="835" cy="148" r="65" fill="none" stroke="{t['gold']}" stroke-width="1.1" stroke-dasharray="6 7" opacity="0.65" class="ring-spin"/>
-      <circle cx="835" cy="148" r="59.5" fill="none" stroke="{t['sage_soft']}" stroke-width="1" stroke-dasharray="2 5" opacity="0.7" class="ring-spin-rev"/>
-      <!-- Warm Ivory protective circular plate: guarantees original UNDIP emblem colors & crisp contrast in BOTH Dark and Light mode -->
-      <circle cx="835" cy="148" r="55" fill="{t['plate_bg']}" stroke="{t['plate_ring']}" stroke-width="2.4"/>
-      <circle cx="835" cy="148" r="50.5" fill="none" stroke="{t['forest']}" stroke-width="0.9" opacity="0.22"/>
-      <image href="{undip_uri}" x="791" y="104" width="88" height="88" preserveAspectRatio="xMidYMid meet" clip-path="url(#{uid}-medallion-clip)"/>
-    </g>
-
-    <!-- Academic Crest Caption beside UNDIP Medallion -->
-    <text x="916" y="118" fill="{t['gold']}" font-size="11" font-weight="700" letter-spacing="1.8" class="mono">ACADEMIC AFFILIATION</text>
-    <text x="916" y="142" fill="{t['text']}" font-size="17" font-weight="700" class="serif">Universitas Diponegoro</text>
-    <text x="916" y="163" fill="{t['text_sub']}" font-size="12.5" font-weight="500">Faculty of Animal &amp;</text>
-    <text x="916" y="180" fill="{t['text_sub']}" font-size="12.5" font-weight="500">Agricultural Sciences</text>
-    <rect x="916" y="191" width="142" height="22" rx="11" fill="{t['forest']}" stroke="{t['gold']}" stroke-width="1"/>
-    <text x="987" y="206" text-anchor="middle" fill="{t['ivory']}" font-size="10.5" font-weight="600" letter-spacing="0.8" class="mono">ANIMAL SCIENCE · S5</text>
-
-    <!-- Subtle divider inside right panel -->
-    <line x1="712" y1="220" x2="1128" y2="220" stroke="{t['border']}" stroke-width="1" stroke-dasharray="3 4"/>
-
-    <!-- BOTTOM SECTION OF RIGHT PANEL: Minimalist Editorial Guitar (Headstock + Fretboard + Body Curve + Soundhole + 6 Vibrating Strings) -->
-    <g>
-      <!-- Acoustic/Modern Guitar Body Contour on right side -->
-      <path d="M 960 226 C 992 222 1034 226 1068 232 C 1106 239 1138 250 1138 265 C 1138 280 1106 293 1068 300 C 1034 306 992 310 960 304 C 948 301 944 286 944 265 C 944 244 948 229 960 226 Z"
-            fill="{t['forest']}" fill-opacity="{0.78 if is_dark else 0.92}" stroke="{t['gold']}" stroke-width="1.4"/>
-      <!-- Soundhole + Expanding Harmonic Pulse Ripples -->
-      <circle cx="1020" cy="265" r="24" fill="none" stroke="{t['gold_soft']}" stroke-width="1.1" class="ring-rip-1"/>
-      <circle cx="1020" cy="265" r="24" fill="none" stroke="{t['emerald_led']}" stroke-width="1" class="ring-rip-2"/>
-      <circle cx="1020" cy="265" r="24" fill="#080F0E" stroke="{t['gold']}" stroke-width="1.6"/>
-      <circle cx="1020" cy="265" r="29" fill="none" stroke="{t['gold_soft']}" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.72"/>
-      <!-- Bridge on far right -->
-      <rect x="1096" y="236" width="12" height="58" rx="3" fill="#0A1312" stroke="{t['gold']}" stroke-width="1.2"/>
-      <line x1="1102" y1="240" x2="1102" y2="290" stroke="{t['ivory']}" stroke-width="1.5" opacity="0.85"/>
-
-      <!-- Fretboard Neck -->
-      <rect x="762" y="236" width="204" height="57" rx="2" fill="url(#{uid}-neck)" stroke="{t['gold']}" stroke-width="1.1" stroke-opacity="0.75"/>
-      <!-- Nut -->
-      <rect x="760" y="236" width="4" height="57" fill="{t['ivory']}" opacity="0.9"/>
-      {"".join(frets_svg)}
-      {inlays_svg}
-
-      <!-- Minimalist Headstock -->
-      <path d="M 760 237 L 716 239 C 708 240 706 248 706 264.5 C 706 281 708 289 716 290 L 760 292 Z"
-            fill="{t['forest']}" stroke="{t['gold']}" stroke-width="1.3"/>
-      {"".join(pegs_svg)}
-
-      <!-- 6 Vibrating Guitar Strings -->
-      {"".join(strings_svg)}
-
-      <!-- Flowing Harmonic Audio Waves below guitar -->
-      <path d="{wave_1}" fill="none" stroke="{t['gold']}" stroke-width="1.4" stroke-dasharray="14 8" opacity="0.65" class="harm-wave-1"/>
-      <path d="{wave_2}" fill="none" stroke="{t['emerald_led']}" stroke-width="1.2" stroke-dasharray="10 10" opacity="0.52" class="harm-wave-2"/>
-      <text x="712" y="366" fill="{t['muted']}" font-size="10.5" letter-spacing="1.4" class="mono">HARMONIC SIGNATURE  -  6-STRING RESONANCE</text>
-      <text x="1128" y="366" text-anchor="end" fill="{t['gold']}" font-size="10.5" class="mono">E A D G B E</text>
+def black_lightbulb(cx: float, top_y: float, cord_len: float, scale: float = 1.0, sway_cls: str = "sway") -> str:
+    """Swinging black lightbulb with softly pulsing eerie aura rings."""
+    by = top_y + cord_len
+    return f"""  <g class="{sway_cls}" style="transform-origin: {cx}px {top_y}px;">
+    <line x1="{cx}" y1="{top_y}" x2="{cx}" y2="{by}" stroke="{C['white']}" stroke-width="{1.6 * scale:.2f}" opacity="0.78"/>
+    <g transform="translate({cx}, {by}) scale({scale})">
+      <circle cx="0" cy="34" r="46" fill="{C['lavender']}" opacity="0.12">
+        <animate attributeName="r" values="38;50;38" dur="3.6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.08;0.18;0.08" dur="3.6s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="0" cy="34" r="30" fill="{C['sky']}" opacity="0.1">
+        <animate attributeName="r" values="26;34;26" dur="2.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="0" cy="34" r="22" fill="none" stroke="{C['white']}" stroke-width="0.9" opacity="0.28">
+        <animate attributeName="r" values="22;44" dur="3.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.35;0" dur="3.2s" repeatCount="indefinite"/>
+      </circle>
+      <rect x="-7" y="0" width="14" height="10" rx="2" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.8"/>
+      <line x1="-6" y1="4" x2="6" y2="4" stroke="{C['white']}" stroke-width="1" opacity="0.7"/>
+      <line x1="-6" y1="7.5" x2="6" y2="7.5" stroke="{C['white']}" stroke-width="1" opacity="0.7"/>
+      <path d="M -8 10 C -19 15 -22 28 -18 40 C -14 50 -7 54 0 54 C 7 54 14 50 18 40 C 22 28 19 15 8 10 Z"
+            fill="#050409" stroke="{C['white']}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M -4 14 L -3 28 L 0 24 L 3 28 L 4 14" fill="none" stroke="{C['white']}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <animate attributeName="opacity" values="0.65;1;0.75;0.95;0.65" dur="2.4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M -12 24 C -13 30 -11 36 -8 40" fill="none" stroke="{C['white']}" stroke-width="1.3" opacity="0.5" stroke-linecap="round"/>
     </g>
   </g>"""
 
-    return svg_wrap(1200, 410, "Reza Widya Utama WidyatamaX Editorial Hero with UNDIP Emblem and Animated Guitar", defs, styles, body)
 
+def electric_guitar_svg(tx: float, ty: float, scale: float = 1.0, rot: float = 18.0, animated: bool = True, notes: bool = True) -> str:
+    """
+    Animated Strat-style electric guitar with 6 dynamically plucked vibrating strings,
+    glowing pickup shimmer, radiating amp waves, and floating musical notes.
+    """
+    str_xs = [-4.8, -2.9, -1.0, 1.0, 2.9, 4.8]
+    strings = []
+    for idx, sx in enumerate(str_xs):
+        col = C["sky"] if idx < 3 else C["lavender"]
+        sw = 0.72 + idx * 0.08
+        if animated:
+            amp = 1.85 if idx % 2 == 0 else -1.85
+            d0 = f"M {sx:.1f} -66 Q {sx:.1f} 4 {sx:.1f} 72"
+            d1 = f"M {sx:.1f} -66 Q {sx + amp:.1f} 4 {sx:.1f} 72"
+            d2 = f"M {sx:.1f} -66 Q {sx - amp:.1f} 4 {sx:.1f} 72"
+            dur = f"{0.95 + idx * 0.18:.2f}s"
+            strings.append(
+                f'      <path d="{d0}" fill="none" stroke="{col}" stroke-width="{sw:.2f}" opacity="0.95">\n'
+                f'        <animate attributeName="d" values="{d0};{d1};{d2};{d0}" dur="{dur}" repeatCount="indefinite"/>\n'
+                f"      </path>"
+            )
+        else:
+            strings.append(f'      <line x1="{sx:.1f}" y1="-66" x2="{sx:.1f}" y2="72" stroke="{col}" stroke-width="{sw:.2f}" opacity="0.9"/>')
 
-# =====================================================================
-# 2. LIVE TELEMETRY & IDENTITY STRIP (1200x104)
-# =====================================================================
-def build_telemetry_strip(theme_name: str) -> str:
-    t = THEMES[theme_name]
-    is_dark = theme_name == "dark"
-    uid = f"strip-{theme_name}"
-    defs = surface_defs(uid, t, is_dark)
+    pegs = "\n".join(
+        f'      <circle cx="-11.5" cy="{-74 - i * 4.6:.1f}" r="1.7" fill="{C["white"]}"/>'
+        for i in range(6)
+    )
+    frets = "\n".join(
+        f'      <line x1="-6.8" y1="{fy}" x2="6.8" y2="{fy}" stroke="{C["white"]}" stroke-width="0.7" opacity="0.38"/>'
+        for fy in (-56, -44, -32, -20, -8, 4, 15)
+    )
+    waves = ""
+    if animated:
+        waves = f"""      <path d="M 32 44 Q 42 56 32 68" fill="none" stroke="{C['sky']}" stroke-width="1.6" stroke-linecap="round">
+        <animate attributeName="opacity" values="0.1;0.95;0.1" dur="1.6s" repeatCount="indefinite"/>
+      </path>
+      <path d="M 40 36 Q 54 56 40 76" fill="none" stroke="{C['lavender']}" stroke-width="1.4" stroke-linecap="round">
+        <animate attributeName="opacity" values="0.05;0.88;0.05" dur="1.6s" begin="0.35s" repeatCount="indefinite"/>
+      </path>
+      <path d="M 48 28 Q 66 56 48 84" fill="none" stroke="{C['rose']}" stroke-width="1.1" stroke-linecap="round">
+        <animate attributeName="opacity" values="0;0.7;0" dur="1.6s" begin="0.7s" repeatCount="indefinite"/>
+      </path>"""
+        if notes:
+            waves += f"""
+      <g>
+        <text x="-38" y="28" fill="{C['sky']}" font-size="14" font-weight="800">♪
+          <animate attributeName="y" values="36;6" dur="2.8s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0.95;0" dur="2.8s" repeatCount="indefinite"/>
+        </text>
+        <text x="34" y="10" fill="{C['rose']}" font-size="13" font-weight="800">♫
+          <animate attributeName="y" values="18;-18" dur="3.2s" begin="1.1s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0.9;0" dur="3.2s" begin="1.1s" repeatCount="indefinite"/>
+        </text>
+        <text x="-32" y="-12" fill="{C['amber']}" font-size="11" font-weight="800">♪
+          <animate attributeName="y" values="-6;-38" dur="2.6s" begin="0.6s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0.85;0" dur="2.6s" begin="0.6s" repeatCount="indefinite"/>
+        </text>
+      </g>"""
 
-    styles = """    .led-1 { animation: pulse 2.2s ease-in-out infinite; }
-    .led-2 { animation: pulse 2.2s ease-in-out infinite 0.55s; }
-    .led-3 { animation: pulse 2.2s ease-in-out infinite 1.10s; }
-    .led-4 { animation: pulse 2.2s ease-in-out infinite 1.65s; }
-    .sweep { animation: sweep 7s linear infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-    @keyframes sweep { 0% { transform: translateX(-280px); } 100% { transform: translateX(1260px); } }"""
-
-    cards = [
-        ("ACADEMIC", "UNDIP Animal Science", "Semester 5 - Agri-Tech Focus", t["gold"], "led-1"),
-        ("FLAGSHIP", "OpenFormu Live", "Microsoft Store & Open Source", t["emerald_led"], "led-2"),
-        ("ARCHITECTURE", "100% Offline-First", "Tauri v2 - Capacitor 8 - WASM", t["gold_soft"], "led-3"),
-        ("SYSTEMS & CRAFT", "AI Agents + 3D Motion", "Multi-Agent Workflows & VFX", t["emerald_led"], "led-4"),
-    ]
-    cw = 282
-    gap = 16
-    x0 = 12
-    items_svg = []
-    for idx, (k, v, sub, led_col, cls) in enumerate(cards):
-        x = x0 + idx * (cw + gap)
-        items_svg.append(
-            f'  <g>\n'
-            f'    <rect x="{x}" y="10" width="{cw}" height="84" rx="12" fill="{t["card"]}" stroke="{t["border"]}" stroke-width="1.2"/>\n'
-            f'    <rect x="{x + 16}" y="10" width="44" height="2.4" rx="1.2" fill="{led_col}" opacity="0.9"/>\n'
-            f'    <circle cx="{x + 22}" cy="31" r="4" fill="{led_col}" class="{cls}"/>\n'
-            f'    <text x="{x + 34}" y="34.5" fill="{t["muted"]}" font-size="10.5" font-weight="700" letter-spacing="1.4" class="mono">{esc(k)}</text>\n'
-            f'    <text x="{x + 18}" y="59" fill="{t["text"]}" font-size="15.5" font-weight="700">{esc(v)}</text>\n'
-            f'    <text x="{x + 18}" y="79" fill="{t["muted"]}" font-size="11.5">{esc(sub)}</text>\n'
-            f"  </g>"
-        )
-
-    body = f"""  <clipPath id="{uid}-c"><rect width="1200" height="104" rx="14"/></clipPath>
-  <g clip-path="url(#{uid}-c)">
-    <rect width="1200" height="104" fill="none"/>
-    {"".join(items_svg)}
-    <rect x="0" y="96" width="260" height="1.6" fill="url(#{uid}-shimmer)" opacity="0.7" class="sweep"/>
+    return f"""  <g transform="translate({tx}, {ty}) rotate({rot}) scale({scale})">
+    <ellipse cx="0" cy="48" rx="36" ry="46" fill="{C['lavender']}" opacity="0.14">
+      <animate attributeName="opacity" values="0.08;0.2;0.08" dur="3s" repeatCount="indefinite"/>
+    </ellipse>
+    <path d="M -6 -66 L -9 -98 C -9 -105 -1 -108 4 -103 C 8 -99 7 -86 6 -66 Z"
+          fill="{C['card']}" stroke="{C['white']}" stroke-width="1.8" stroke-linejoin="round"/>
+    {pegs}
+    <rect x="-6.8" y="-66" width="13.6" height="86" rx="1.2" fill="#151226" stroke="{C['white']}" stroke-width="1.6"/>
+    <line x1="-6.8" y1="-66" x2="6.8" y2="-66" stroke="{C['amber']}" stroke-width="2"/>
+    {frets}
+    <path d="M -7 20
+             C -10 10 -18 8 -21 15
+             C -24 22 -16 32 -18 42
+             C -20 52 -30 62 -28 77
+             C -26 92 -12 99 1 99
+             C 15 99 27 91 28 75
+             C 29 61 21 53 20 43
+             C 19 35 26 29 24 22
+             C 21 16 14 20 7 24 Z"
+          fill="#0d0b1a" stroke="{C['white']}" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="M -14 29 C -14 40 -17 50 -14 62 C -10 72 4 76 16 70 C 18 58 14 44 12 31 Z"
+          fill="{C['card']}" stroke="{C['lavender']}" stroke-width="1.1" opacity="0.88"/>
+    <rect x="-9" y="31" width="18" height="4.8" rx="2.2" fill="{C['white']}" opacity="0.92"/>
+    <rect x="-9" y="44" width="18" height="4.8" rx="2.2" fill="{C['white']}" opacity="0.92"/>
+    <rect x="-9" y="57" width="18" height="4.8" rx="2.2" fill="{C['sky']}" transform="rotate(-7 0 59)">
+      <animate attributeName="opacity" values="0.7;1;0.7" dur="1.8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="-10" y="70" width="20" height="7" rx="1.5" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.3"/>
+    <circle cx="13" cy="67" r="2.6" fill="{C['white']}"/>
+    <circle cx="16" cy="75" r="2.6" fill="{C['white']}"/>
+    <circle cx="11" cy="82" r="2.6" fill="{C['rose']}"/>
+    {"".join(strings)}
+    {waves}
   </g>"""
 
-    return svg_wrap(1200, 104, "Live Identity and Telemetry Strip for WidyatamaX", defs, styles, body)
+
+def undip_crest_medallion(cx: float, cy: float, radius: float, undip_uri: str, uid: str) -> str:
+    """
+    Warm Ivory (#f5f4ef) circular backing plate with Muted Gold (#d5a45c) rim
+    plus slowly rotating starlight halo ring so the official UNDIP crest stays crystal sharp.
+    """
+    img_size = radius * 1.68
+    ix = cx - img_size / 2
+    iy = cy - img_size / 2
+    return f"""  <g>
+    <circle cx="{cx}" cy="{cy}" r="{radius + 7:.1f}" fill="{C['gold']}" opacity="0.14">
+      <animate attributeName="opacity" values="0.08;0.2;0.08" dur="3.8s" repeatCount="indefinite"/>
+    </circle>
+    <g style="transform-origin: {cx}px {cy}px;" class="spin-slow">
+      <circle cx="{cx}" cy="{cy}" r="{radius + 3.5:.1f}" fill="none" stroke="{C['lavender']}" stroke-width="1.1" stroke-dasharray="4 4" opacity="0.75"/>
+      <circle cx="{cx + radius + 3.5:.1f}" cy="{cy}" r="1.8" fill="{C['sky']}"/>
+      <circle cx="{cx - radius - 3.5:.1f}" cy="{cy}" r="1.8" fill="{C['gold']}"/>
+    </g>
+    <circle cx="{cx}" cy="{cy}" r="{radius:.1f}" fill="{C['ivory']}" stroke="{C['gold']}" stroke-width="2.1"/>
+    <circle cx="{cx}" cy="{cy}" r="{radius - 2.6:.1f}" fill="none" stroke="#142b27" stroke-width="0.7" opacity="0.22"/>
+    <image href="{undip_uri}" x="{ix:.1f}" y="{iy:.1f}" width="{img_size:.1f}" height="{img_size:.1f}" preserveAspectRatio="xMidYMid meet" clip-path="url(#{uid}-undip-clip)"/>
+  </g>"""
+
+
+def pill(x: float, y: float, text: str, accent: str, height: float = 28, font_size: float = 12.5, cls: str = "", pulse_dot: bool = False) -> tuple[str, float]:
+    w = max(68.0, len(text) * (font_size * 0.63) + 34.0)
+    c_attr = f' class="{cls}"' if cls else ""
+    dot_anim = ' class="pdot"' if pulse_dot else ""
+    svg = (
+        f'  <g{c_attr}>\n'
+        f'    <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{height}" rx="2" '
+        f'fill="{C["void"]}" stroke="{C["white"]}" stroke-width="1.2" stroke-opacity="0.78"/>\n'
+        f'    <circle cx="{x + 12:.1f}" cy="{y + height / 2:.1f}" r="3.4" fill="{accent}"{dot_anim}/>\n'
+        f'    <text x="{x + 22:.1f}" y="{y + height / 2 + 4.2:.1f}" fill="{C["white"]}" '
+        f'font-size="{font_size}" font-weight="600">{esc(text)}</text>\n'
+        f"  </g>"
+    )
+    return svg, w
 
 
 # =====================================================================
-# 3. SECTION HEADERS (1200x62) - ANIMATED EDITORIAL DIVIDERS
+# 1. FULL-MOTION HEADER BANNER (Desktop 1200x348 & Mobile 480x546)
 # =====================================================================
-def build_section_header(theme_name: str, slug: str, index_label: str, title: str, subtitle: str) -> str:
-    t = THEMES[theme_name]
-    is_dark = theme_name == "dark"
-    uid = f"sec-{slug}-{theme_name}"
-    defs = surface_defs(uid, t, is_dark)
-
-    styles = """    .dot-breath { animation: breath 2.6s ease-in-out infinite; }
-    .line-flow { animation: flow 9s linear infinite; }
-    @keyframes breath { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -72; } }"""
-
-    body = f"""  <rect width="1200" height="62" fill="none"/>
-  <rect x="12" y="16" width="52" height="28" rx="14" fill="{t['forest']}" stroke="{t['gold']}" stroke-width="1.2"/>
-  <text x="38" y="34" text-anchor="middle" fill="{t['ivory']}" font-size="11.5" font-weight="700" letter-spacing="1" class="mono">{esc(index_label)}</text>
-  <text x="80" y="36.5" fill="{t['text']}" font-size="22" font-weight="700" class="serif">{esc(title)}</text>
-  <line x1="390" y1="30" x2="860" y2="30" stroke="{t['border']}" stroke-width="1.2" stroke-dasharray="6 6" class="line-flow"/>
-  <circle cx="390" cy="30" r="3" fill="{t['gold']}" class="dot-breath"/>
-  <circle cx="860" cy="30" r="3" fill="{t['emerald_led']}" class="dot-breath"/>
-  <text x="1186" y="34.5" text-anchor="end" fill="{t['muted']}" font-size="11.5" font-weight="600" letter-spacing="1.2" class="mono">{esc(subtitle)}</text>"""
-
-    return svg_wrap(1200, 62, f"Section {index_label}: {title}", defs, styles, body)
-
-
-# =====================================================================
-# 4. FLAGSHIP PROJECT SHOWCASE - OPENFORMU (1200x348)
-# =====================================================================
-def build_openformu_card(theme_name: str) -> str:
-    t = THEMES[theme_name]
-    is_dark = theme_name == "dark"
-    uid = f"of-{theme_name}"
-    defs = surface_defs(uid, t, is_dark) + f"""
-    <clipPath id="{uid}-clip"><rect width="1200" height="348" rx="18"/></clipPath>
-    <linearGradient id="{uid}-bar-a" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['sage']}"/>
-      <stop offset="100%" stop-color="{t['emerald_led']}"/>
+def build_header_desktop() -> str:
+    defs = common_bg_defs("hdr") + f"""
+    <linearGradient id="hdr-title-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{C['lavender']}"/>
+      <stop offset="50%" stop-color="{C['sky']}"/>
+      <stop offset="100%" stop-color="{C['rose']}"/>
     </linearGradient>
-    <linearGradient id="{uid}-bar-b" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['gold_dim']}"/>
-      <stop offset="100%" stop-color="{t['gold']}"/>
-    </linearGradient>"""
+    <clipPath id="hdr-clip"><rect width="1200" height="348" rx="10"/></clipPath>"""
 
-    styles = """    .sweep { animation: sweep 6.2s ease-in-out infinite; }
-    .led { animation: led 2.2s ease-in-out infinite; }
-    .bar-1 { animation: bar1 4.2s ease-in-out infinite; transform-origin: 760px 158px; }
-    .bar-2 { animation: bar2 4.2s ease-in-out infinite 0.35s; transform-origin: 760px 194px; }
-    .bar-3 { animation: bar3 4.2s ease-in-out infinite 0.70s; transform-origin: 760px 230px; }
-    .bar-4 { animation: bar4 4.2s ease-in-out infinite 1.05s; transform-origin: 760px 266px; }
-    .curve-draw { stroke-dasharray: 420; animation: curveAnim 5.5s ease-in-out infinite; }
-    @keyframes sweep { 0% { transform: translateX(-360px); opacity: 0; } 20% { opacity: 0.55; } 80% { opacity: 0.55; } 100% { transform: translateX(1300px); opacity: 0; } }
-    @keyframes led { 0%, 100% { opacity: 1; } 50% { opacity: 0.32; } }
-    @keyframes bar1 { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.91); } }
-    @keyframes bar2 { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.95); } }
-    @keyframes bar3 { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.88); } }
-    @keyframes bar4 { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.94); } }
-    @keyframes curveAnim { 0% { stroke-dashoffset: 420; } 45%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -420; } }"""
+    styles = """    .sway { animation: sway 4.8s ease-in-out infinite; }
+    .neb { animation: nebd 10s ease-in-out infinite alternate; }
+    .tw1 { animation: tws 2.4s ease-in-out infinite; }
+    .tw2 { animation: tws 3.3s ease-in-out infinite 0.9s; }
+    .tw3 { animation: tws 2.9s ease-in-out infinite 0.4s; }
+    .tri { animation: trib 1.0s ease-in-out infinite; }
+    .gfloat { animation: gf 4.2s ease-in-out infinite; }
+    .sweep-top { animation: swp 4.4s ease-in-out infinite; }
+    .sweep-bot { animation: swp 4.4s ease-in-out infinite 2.2s reverse; }
+    .shoot1 { animation: sht1 5.5s linear infinite; }
+    .shoot2 { animation: sht2 7.2s linear infinite 2.4s; }
+    .shoot3 { animation: sht3 8.4s linear infinite 4.1s; }
+    .hw { animation: hwave 6s linear infinite; }
+    .cur { animation: cr 0.95s steps(2, start) infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(-3.2deg); } 50% { transform: rotate(3.2deg); } }
+    @keyframes nebd { 0% { transform: translate(0px, 0px) scale(1); } 100% { transform: translate(16px, -8px) scale(1.05); } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.22; transform: scale(0.68); } }
+    @keyframes trib { 0%, 100% { transform: translateY(0px); opacity: 1; } 50% { transform: translateY(4px); opacity: 0.55; } }
+    @keyframes gf { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+    @keyframes swp { 0% { transform: translateX(-260px); opacity: 0; } 15% { opacity: 0.95; } 85% { opacity: 0.95; } 100% { transform: translateX(740px); opacity: 0; } }
+    @keyframes sht1 { 0%, 62% { transform: translate(0px, 0px); opacity: 0; } 68% { opacity: 0.95; } 84% { transform: translate(-220px, 86px); opacity: 0; } 100% { opacity: 0; } }
+    @keyframes sht2 { 0%, 68% { transform: translate(0px, 0px); opacity: 0; } 74% { opacity: 0.85; } 90% { transform: translate(-180px, 68px); opacity: 0; } 100% { opacity: 0; } }
+    @keyframes sht3 { 0%, 70% { transform: translate(0px, 0px); opacity: 0; } 76% { opacity: 0.8; } 92% { transform: translate(-200px, 76px); opacity: 0; } 100% { opacity: 0; } }
+    @keyframes hwave { from { transform: translateX(0px); } to { transform: translateX(-240px); } }
+    @keyframes cr { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }"""
 
-    # Tech stack pills for OpenFormu
-    tags = ["Tauri v2", "Capacitor 8", "HiGHS WASM", "350+ Feed DB", "100% Offline"]
-    tag_svgs = []
-    tx = 46
-    for tg in tags:
-        tw = len(tg) * 7.6 + 26
-        tag_svgs.append(
-            f'    <rect x="{tx}" y="232" width="{tw:.0f}" height="28" rx="14" fill="{t["card_inner"]}" stroke="{t["border"]}" stroke-width="1.1"/>\n'
-            f'    <text x="{tx + tw/2:.1f}" y="250" text-anchor="middle" fill="{t["text_sub"]}" font-size="11.5" font-weight="600" class="mono">{esc(tg)}</text>'
-        )
-        tx += tw + 9
-
-    # Animated LP Optimization Matrix on right side (x: 726..1154)
-    nutrients = [
-        ("Crude Protein (PK)", "21.4%", 286, f"url(#{uid}-bar-a)", "bar-1"),
-        ("Metabolizable Energy", "3050 kcal", 322, f"url(#{uid}-bar-b)", "bar-2"),
-        ("Calcium / Phosphorus", "1.02 : 0.48", 252, f"url(#{uid}-bar-a)", "bar-3"),
-        ("Least-Cost Optimum", "1e-6 LP", 304, f"url(#{uid}-bar-b)", "bar-4"),
+    stars = [
+        (68, 56, 8.0, C["white"], "tw1"),
+        (138, 276, 5.8, C["lavender"], "tw2"),
+        (246, 62, 5.4, C["sky"], "tw3"),
+        (962, 54, 6.6, C["white"], "tw2"),
+        (1144, 74, 6.2, C["rose"], "tw3"),
+        (1134, 274, 6.8, C["sky"], "tw2"),
+        (974, 296, 5.2, C["amber"], "tw1"),
+        (48, 198, 5.0, C["rose"], "tw3"),
+        (216, 128, 4.2, C["sky"], "tw2"),
+        (48, 304, 4.4, C["mint"], "tw1"),
+        (1158, 184, 4.5, C["amber"], "tw3"),
     ]
-    bars_svg = []
-    for idx, (lbl, val, bw, fill_url, bcls) in enumerate(nutrients):
-        by = 136 + idx * 36
-        bars_svg.append(
-            f'    <text x="752" y="{by}" fill="{t["text_sub"]}" font-size="11.5" font-weight="600">{esc(lbl)}</text>\n'
-            f'    <text x="1126" y="{by}" text-anchor="end" fill="{t["gold"]}" font-size="11.5" font-weight="700" class="mono">{esc(val)}</text>\n'
-            f'    <rect x="752" y="{by + 8}" width="374" height="9" rx="4.5" fill="{t["card_inner"]}" stroke="{t["border"]}" stroke-width="0.8"/>\n'
-            f'    <rect x="752" y="{by + 8}" width="{bw}" height="9" rx="4.5" fill="{fill_url}" class="{bcls}"/>'
-        )
+    star_svg = "\n  ".join(star4(x, y, r, col, 0.96, cls) for x, y, r, col, cls in stars)
 
-    body = f"""  <g clip-path="url(#{uid}-clip)">
-    <rect width="1200" height="348" fill="url(#{uid}-bg)"/>
-    <rect width="1200" height="348" fill="url(#{uid}-grid)"/>
-    <rect width="1200" height="348" fill="url(#{uid}-mesh-a)"/>
-    <rect x="1" y="1" width="1198" height="346" rx="17" fill="none" stroke="{t['gold']}" stroke-width="1.4" stroke-opacity="0.72"/>
+    # Flowing background harmonic wave along bottom horizon
+    wpts = " ".join(
+        f"{'M' if x == 0 else 'L'} {x} {316 + math.sin((x / 240.0) * 2 * math.pi) * 6:.1f}"
+        for x in range(0, 1681, 20)
+    )
 
-    <!-- Shimmer sweep across top border -->
-    <rect x="0" y="0" width="320" height="3" fill="url(#{uid}-shimmer)" class="sweep"/>
+    body = f"""  <g clip-path="url(#hdr-clip)">
+    <rect width="1200" height="348" fill="url(#hdr-bg)"/>
+    <g class="neb">
+      <rect width="1200" height="348" fill="url(#hdr-nebula-l)"/>
+      <rect width="1200" height="348" fill="url(#hdr-nebula-r)"/>
+    </g>
+    <rect width="1200" height="348" fill="url(#hdr-dots)"/>
+    <rect width="1200" height="348" fill="url(#hdr-scan)"/>
+    <rect x="8" y="8" width="1184" height="332" rx="6" fill="none" stroke="{C['dim']}" stroke-width="1.1" stroke-dasharray="4 6" opacity="0.72"/>
 
-    <!-- Left Content Column -->
-    <rect x="46" y="34" width="224" height="28" rx="14" fill="{t['forest']}" stroke="{t['emerald_led']}" stroke-width="1.1"/>
-    <circle cx="62" cy="48" r="4" fill="{t['emerald_led']}" class="led"/>
-    <text x="75" y="52" fill="{t['ivory']}" font-size="11" font-weight="700" letter-spacing="1.2" class="mono">LIVE &amp; PUBLISHED  -  v1.4.2</text>
+    <!-- 3 Staggered Shooting Stars -->
+    <line x1="940" y1="20" x2="1015" y2="-10" stroke="{C['sky']}" stroke-width="1.8" stroke-linecap="round" class="shoot1"/>
+    <line x1="420" y1="18" x2="482" y2="-6" stroke="{C['lavender']}" stroke-width="1.5" stroke-linecap="round" class="shoot2"/>
+    <line x1="1150" y1="108" x2="1212" y2="82" stroke="{C['rose']}" stroke-width="1.4" stroke-linecap="round" class="shoot3"/>
 
-    <text x="46" y="108" fill="{t['text']}" font-size="40" font-weight="700" class="serif">OpenFormu</text>
-    <text x="328" y="104" fill="{t['gold']}" font-size="12" font-weight="700" letter-spacing="1.2" class="mono">PUBLISHER: WIDYATAMA</text>
+    <!-- Subtle Flowing Horizon Sound Wave -->
+    <path d="{wpts}" fill="none" stroke="{C['lavender']}" stroke-width="1.3" opacity="0.28" class="hw"/>
 
-    <text x="46" y="142" fill="{t['text_sub']}" font-size="15.5" font-weight="500">Cross-platform open-source livestock ration formulation engine,</text>
-    <text x="46" y="165" fill="{t['text_sub']}" font-size="15.5" font-weight="500">100% offline-first with HiGHS WebAssembly Linear Programming</text>
-    <text x="46" y="188" fill="{t['text_sub']}" font-size="15.5" font-weight="500">and 350+ Indonesian local feed ingredients built in.</text>
+    {star_svg}
 
-    <text x="46" y="216" fill="{t['muted']}" font-size="12" class="mono">Platforms: Windows (Microsoft Store / NSIS) - Linux - Android - Web PWA</text>
+    <!-- Hanging Black Lightbulb on Left -->
+    {black_lightbulb(144, 0, 96, 1.18, "sway")}
+    <ellipse cx="144" cy="276" rx="52" ry="7.5" fill="{C['lavender']}" opacity="0.16">
+      <animate attributeName="rx" values="46;56;46" dur="4.8s" repeatCount="indefinite"/>
+    </ellipse>
+    <text x="144" y="300" text-anchor="middle" fill="{C['muted']}" font-size="10.5" letter-spacing="2.4">NIGHT SKY</text>
 
-    {"".join(tag_svgs)}
+    <!-- Main RPG Dialogue Box with Dual Light-Sweep Shimmer -->
+    {rpg_box(254, 92, 688, 194, fill=C['void'], border=C['white'], outer_w=2.8, inset=6, corners=True)}
+    <clipPath id="hdr-box-clip"><rect x="254" y="92" width="688" height="194"/></clipPath>
+    <g clip-path="url(#hdr-box-clip)">
+      <rect x="254" y="92" width="230" height="3.2" fill="url(#hdr-shimmer)" class="sweep-top"/>
+      <rect x="254" y="283" width="230" height="3.0" fill="url(#hdr-shimmer)" class="sweep-bot"/>
+    </g>
 
-    <!-- Visual Action Hints inside clickable card -->
-    <rect x="46" y="282" width="214" height="36" rx="8" fill="{t['forest']}" stroke="{t['gold']}" stroke-width="1.2"/>
-    <text x="153" y="304.5" text-anchor="middle" fill="{t['ivory']}" font-size="12.5" font-weight="700" class="mono">OPEN GITHUB REPO  -&gt;</text>
-    <rect x="272" y="282" width="248" height="36" rx="8" fill="{t['card_inner']}" stroke="{t['border']}" stroke-width="1.2"/>
-    <text x="396" y="304.5" text-anchor="middle" fill="{t['gold']}" font-size="12" font-weight="700" class="mono">MICROSOFT STORE &amp; RELEASES</text>
+    <!-- Floating Speaker Name Tag -->
+    {rpg_box(278, 62, 204, 40, fill=C['void'], border=C['white'], outer_w=2.4, inset=4)}
+    <text x="380" y="87" text-anchor="middle" fill="{C['white']}" font-size="15" font-weight="700" letter-spacing="2.6">WIDYATAMAX</text>
 
-    <!-- Right Column: Live Animated Ration Optimization Telemetry Matrix -->
-    <rect x="726" y="30" width="430" height="288" rx="14" fill="{t['card']}" stroke="{t['glass_stroke']}" stroke-width="1.2"/>
-    <text x="752" y="60" fill="{t['gold']}" font-size="11" font-weight="700" letter-spacing="1.6" class="mono">SOLVER TELEMETRY  //  HIGHS WASM</text>
-    <circle cx="1126" cy="56" r="4" fill="{t['emerald_led']}" class="led"/>
-    <line x1="752" y1="74" x2="1130" y2="74" stroke="{t['border']}" stroke-width="1"/>
+    <circle cx="814" cy="118" r="3.2" fill="{C['mint']}">
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="918" y="122" text-anchor="end" fill="{C['muted']}" font-size="10.5" letter-spacing="1.4">SEMARANG - ID</text>
 
-    <!-- Animated Simplex Convergence Curve -->
-    <text x="752" y="92" fill="{t['muted']}" font-size="10.2" class="mono">COST CONVERGENCE CURVE (LOCAL WORKER)</text>
-    <path d="M 752 114 C 810 112 850 100 905 97 C 960 94 1020 90 1126 88" fill="none" stroke="{t['border']}" stroke-width="1.4" stroke-dasharray="3 3"/>
-    <path d="M 752 114 C 810 112 850 100 905 97 C 960 94 1020 90 1126 88" fill="none" stroke="{t['emerald_led']}" stroke-width="2.2" stroke-linecap="round" class="curve-draw"/>
+    <text x="292" y="150" fill="{C['white']}" font-size="38" font-weight="800" letter-spacing="2.2" class="sans">REZA WIDYA UTAMA</text>
+    <rect x="292" y="160" width="180" height="2.6" rx="1.3" fill="url(#hdr-title-accent)">
+      <animate attributeName="width" values="150;220;150" dur="4.2s" repeatCount="indefinite"/>
+    </rect>
+    <text x="294" y="190" fill="{C['lavender']}" font-size="15.5" font-weight="600" letter-spacing="0.4">Software Developer · Creative Motion &amp; 3D · Builder</text>
+    <line x1="292" y1="208" x2="906" y2="208" stroke="{C['dim']}" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="294" y="238" fill="{C['white']}" font-size="14.5" opacity="0.95">▸ Welcome to my corner of GitHub. Turning ideas into practical software.</text>
+    <text x="312" y="261" fill="{C['sky']}" font-size="13.5" opacity="0.94">Web · Desktop · Android · Clean interfaces · Electric guitar after hours</text>
+    <rect x="878" y="249" width="7.5" height="13" fill="{C['lavender']}" class="cur"/>
 
-    {"".join(bars_svg)}
+    <!-- Bouncing RPG Continue Triangle -->
+    <polygon points="910,252 924,252 917,264" fill="{C['white']}" class="tri"/>
 
-    <line x1="752" y1="286" x2="1130" y2="286" stroke="{t['border']}" stroke-width="1"/>
-    <text x="752" y="304" fill="{t['muted']}" font-size="10.5" class="mono">ZERO TELEMETRY  -  ZERO CLOUD  -  MIT LICENSE</text>
+    <!-- Right Side: Full-Motion Electric Guitar with Vibrating Strings, Amp Waves & Floating Music Notes -->
+    <g class="gfloat">
+      {electric_guitar_svg(1062, 186, scale=1.08, rot=19.0, animated=True, notes=True)}
+    </g>
   </g>"""
 
-    return svg_wrap(1200, 348, "OpenFormu Flagship Open-Source Livestock Feed Formulation Engine", defs, styles, body)
+    return svg_wrap(1200, 348, "Reza Widya Utama - @WidyatamaX Full-Motion Profile Header with Electric Guitar", defs, styles, body)
+
+
+def build_header_mobile() -> str:
+    defs = common_bg_defs("hdrm") + f"""
+    <linearGradient id="hdrm-title-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{C['lavender']}"/>
+      <stop offset="50%" stop-color="{C['sky']}"/>
+      <stop offset="100%" stop-color="{C['rose']}"/>
+    </linearGradient>
+    <clipPath id="hdrm-clip"><rect width="480" height="546" rx="10"/></clipPath>"""
+
+    styles = """    .sway { animation: sway 4.8s ease-in-out infinite; }
+    .tw1 { animation: tws 2.5s ease-in-out infinite; }
+    .tw2 { animation: tws 3.4s ease-in-out infinite 0.9s; }
+    .tri { animation: trib 1.0s ease-in-out infinite; }
+    .gfloat { animation: gf 4.2s ease-in-out infinite; }
+    .shoot { animation: sht 6.0s linear infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.22; transform: scale(0.68); } }
+    @keyframes trib { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(4px); } }
+    @keyframes gf { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    @keyframes sht { 0%, 66% { transform: translate(0px, 0px); opacity: 0; } 72% { opacity: 0.95; } 88% { transform: translate(-150px, 64px); opacity: 0; } 100% { opacity: 0; } }"""
+
+    stars = [
+        (52, 62, 6.5, C["white"], "tw1"),
+        (426, 76, 7.5, C["lavender"], "tw2"),
+        (82, 174, 5.0, C["sky"], "tw2"),
+        (414, 184, 5.4, C["rose"], "tw1"),
+        (64, 518, 5.0, C["amber"], "tw1"),
+        (416, 522, 6.0, C["sky"], "tw2"),
+    ]
+    star_svg = "\n  ".join(star4(x, y, r, col, 0.95, cls) for x, y, r, col, cls in stars)
+
+    body = f"""  <g clip-path="url(#hdrm-clip)">
+    <rect width="480" height="546" fill="url(#hdrm-bg)"/>
+    <rect width="480" height="546" fill="url(#hdrm-nebula-l)"/>
+    <rect width="480" height="546" fill="url(#hdrm-nebula-r)"/>
+    <rect width="480" height="546" fill="url(#hdrm-dots)"/>
+    <rect width="480" height="546" fill="url(#hdrm-scan)"/>
+    <rect x="8" y="8" width="464" height="530" rx="6" fill="none" stroke="{C['dim']}" stroke-width="1" stroke-dasharray="4 6" opacity="0.7"/>
+
+    <line x1="420" y1="24" x2="472" y2="2" stroke="{C['sky']}" stroke-width="1.6" stroke-linecap="round" class="shoot"/>
+    {star_svg}
+    {black_lightbulb(164, 0, 78, 1.12, "sway")}
+    <ellipse cx="164" cy="180" rx="44" ry="6" fill="{C['lavender']}" opacity="0.16"/>
+
+    <g class="gfloat">
+      {electric_guitar_svg(324, 114, scale=0.72, rot=22.0, animated=True, notes=True)}
+    </g>
+
+    {rpg_box(24, 240, 432, 256, fill=C['void'], border=C['white'], outer_w=2.6, inset=5.5, corners=True)}
+    {rpg_box(42, 212, 194, 38, fill=C['void'], border=C['white'], outer_w=2.2, inset=4)}
+    <text x="139" y="236" text-anchor="middle" fill="{C['white']}" font-size="14" font-weight="700" letter-spacing="2.2">WIDYATAMAX</text>
+
+    <text x="48" y="294" fill="{C['white']}" font-size="30" font-weight="800" letter-spacing="1.2" class="sans">REZA WIDYA</text>
+    <text x="48" y="328" fill="{C['white']}" font-size="30" font-weight="800" letter-spacing="1.2" class="sans">UTAMA</text>
+    <rect x="48" y="338" width="124" height="2.4" rx="1.2" fill="url(#hdrm-title-accent)">
+      <animate attributeName="width" values="104;156;104" dur="4s" repeatCount="indefinite"/>
+    </rect>
+    <text x="48" y="366" fill="{C['lavender']}" font-size="13.5" font-weight="600">Software Developer · Motion &amp; 3D</text>
+    <text x="48" y="386" fill="{C['sky']}" font-size="13" font-weight="600">Web · Desktop · Android</text>
+    <line x1="48" y1="404" x2="432" y2="404" stroke="{C['dim']}" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="48" y="432" fill="{C['white']}" font-size="13" opacity="0.92">▸ Turning ideas into practical software.</text>
+    <text x="64" y="454" fill="{C['muted']}" font-size="12.5">Clean interfaces · Electric guitar</text>
+    <text x="64" y="474" fill="{C['muted']}" font-size="12.5">Semarang, Indonesia</text>
+
+    <polygon points="424,466 438,466 431,478" fill="{C['white']}" class="tri"/>
+  </g>"""
+
+    return svg_wrap(480, 546, "Reza Widya Utama - Mobile Full-Motion Profile Header", defs, styles, body)
 
 
 # =====================================================================
-# 5. ACTION BUTTON SVGS (Dual-Theme Cohesive Pills - Zero Generic Shields)
+# 2. SOCIAL / CONTACT RPG BUTTONS (Bouncing Cursor + Shimmer Sweep)
 # =====================================================================
-def build_action_button(theme_name: str, slug: str, width: int, label: str, sub: str, accent_key: str) -> str:
-    t = THEMES[theme_name]
-    uid = f"btn-{slug}-{theme_name}"
-    accent = t[accent_key]
-    styles = """    .dot { animation: dp 2.4s ease-in-out infinite; }
-    .sh { animation: sh 5s ease-in-out infinite; }
-    @keyframes dp { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes sh { 0% { transform: translateX(-120px); opacity: 0; } 25% { opacity: 0.6; } 75% { opacity: 0.6; } 100% { transform: translateX(360px); opacity: 0; } }"""
-
-    defs = f"""    <clipPath id="{uid}-c"><rect x="1" y="1" width="{width - 2}" height="50" rx="10"/></clipPath>
-    <linearGradient id="{uid}-s" x1="0%" y1="0%" x2="100%" y2="0%">
+def build_social_btn(width: int, label: str, accent: str, icon_svg: str) -> str:
+    styles = """    .arr { animation: arb 1.2s ease-in-out infinite; }
+    .sh { animation: sh 3.8s ease-in-out infinite; }
+    .bar { animation: bp 2.4s ease-in-out infinite; }
+    @keyframes arb { 0%, 100% { transform: translateX(0px); opacity: 1; } 50% { transform: translateX(3px); opacity: 0.55; } }
+    @keyframes sh { 0% { transform: translateX(-90px); opacity: 0; } 25% { opacity: 0.45; } 75% { opacity: 0.45; } 100% { transform: translateX(340px); opacity: 0; } }
+    @keyframes bp { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.45; } }"""
+    defs = f"""    <clipPath id="b-c"><rect x="4" y="4" width="{width - 8}" height="40" rx="2"/></clipPath>
+    <linearGradient id="b-s" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="{accent}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{accent}" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="{accent}" stop-opacity="0.55"/>
       <stop offset="100%" stop-color="{accent}" stop-opacity="0"/>
     </linearGradient>"""
+    body = f"""  {rpg_box(2, 2, width - 4, 44, fill=C['void'], border=C['white'], outer_w=2, inset=4, radius=2)}
+  <g clip-path="url(#b-c)"><rect x="0" y="4" width="82" height="40" fill="url(#b-s)" class="sh"/></g>
+  <rect x="7" y="39" width="{width - 14}" height="2.6" fill="{accent}" class="bar"/>
+  <text x="15" y="29" fill="{accent}" font-size="13.5" font-weight="700" class="arr">▸</text>
+  <g transform="translate(32, 13)">{icon_svg}</g>
+  <text x="58" y="28.5" fill="{C['white']}" font-size="12.5" font-weight="700" letter-spacing="0.4">{esc(label)}</text>"""
+    return svg_wrap(width, 48, label, defs, styles, body)
 
-    body = f"""  <g clip-path="url(#{uid}-c)">
-    <rect x="1" y="1" width="{width - 2}" height="50" rx="10" fill="{t['card']}" stroke="{t['border']}" stroke-width="1.3"/>
-    <rect x="1" y="48.5" width="{width - 2}" height="2.5" fill="{accent}" opacity="0.88"/>
-    <rect x="0" y="0" width="90" height="52" fill="url(#{uid}-s)" opacity="0.22" class="sh"/>
-    <circle cx="22" cy="26" r="4" fill="{accent}" class="dot"/>
-    <text x="36" y="23" fill="{t['text']}" font-size="13" font-weight="700">{esc(label)}</text>
-    <text x="36" y="38.5" fill="{t['muted']}" font-size="10.2" class="mono">{esc(sub)}</text>
-    <text x="{width - 16}" y="25" text-anchor="end" fill="{accent}" font-size="13" font-weight="700" class="mono">-&gt;</text>
+
+# =====================================================================
+# 3. FULL-MOTION SECTION HEADERS & DUAL-COMET DIVIDERS
+# =====================================================================
+def build_section_header(title: str, chapter: str, accent: str, mobile: bool = False) -> str:
+    w = 480 if mobile else 1200
+    h = 64 if mobile else 74
+    box_w = min(305, max(180, len(title) * 14 + 72)) if mobile else max(240, len(title) * 16 + 96)
+    box_y = 10 if mobile else 12
+    box_h = 44 if mobile else 50
+    mid_y = h / 2
+    fs = 15 if mobile else 17
+
+    line_x1 = 18 + box_w + 14
+    line_x2 = w - (88 if mobile else 126)
+
+    styles = """    .cur { animation: arb 1.15s ease-in-out infinite; }
+    .dash { animation: df 6s linear infinite; }
+    .tw { animation: tws 2.4s ease-in-out infinite; }
+    @keyframes arb { 0%, 100% { transform: translateX(0px); opacity: 1; } 50% { transform: translateX(3.5px); opacity: 0.45; } }
+    @keyframes df { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.7); } }"""
+
+    body = f"""  <rect width="{w}" height="{h}" fill="none"/>
+  {rpg_box(16, box_y, box_w, box_h, fill=C['void'], border=C['white'], outer_w=2.2, inset=4.5)}
+  <rect x="21" y="{box_y + box_h - 6.5}" width="{box_w - 10}" height="2.4" fill="{accent}">
+    <animate attributeName="opacity" values="0.5;1;0.5" dur="2.6s" repeatCount="indefinite"/>
+  </rect>
+  <text x="34" y="{mid_y + 5.5:.1f}" fill="{accent}" font-size="{fs}" font-weight="700" class="cur">▸</text>
+  <text x="54" y="{mid_y + 5.5:.1f}" fill="{C['white']}" font-size="{fs}" font-weight="800" letter-spacing="2.2">{esc(title)}</text>
+
+  <line x1="{line_x1}" y1="{mid_y:.1f}" x2="{line_x2}" y2="{mid_y:.1f}" stroke="{C['dim']}" stroke-width="1.5" stroke-dasharray="5 5" class="dash"/>
+  <!-- Glowing comet pulse travelling along the section divider line -->
+  <circle cx="{line_x1}" cy="{mid_y:.1f}" r="3.2" fill="{accent}">
+    <animate attributeName="cx" values="{line_x1};{line_x2}" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+  {star4(line_x1 + 10, mid_y, 6.0, accent, 0.96, "tw")}
+  {star4(line_x2 - 8, mid_y, 5.4, C['white'], 0.9, "tw")}
+
+  <text x="{w - 20}" y="{mid_y + 4.5:.1f}" text-anchor="end" fill="{C['muted']}" font-size="12" font-weight="700" letter-spacing="1.8">{esc(chapter)}</text>"""
+
+    return svg_wrap(w, h, title, "", styles, body)
+
+
+def build_divider(mobile: bool = False) -> str:
+    w = 480 if mobile else 1200
+    h = 30 if mobile else 36
+    mid_x = w / 2
+    mid_y = h / 2
+    styles = f"""    .df {{ animation: df 7s linear infinite; }}
+    .tw1 {{ animation: tws 2.2s ease-in-out infinite; }}
+    .spin-c {{ animation: spc 10s linear infinite; transform-origin: {mid_x:.1f}px {mid_y:.1f}px; }}
+    @keyframes df {{ from {{ stroke-dashoffset: 0; }} to {{ stroke-dashoffset: -80; }} }}
+    @keyframes tws {{ 0%, 100% {{ opacity: 1; transform: scale(1); }} 50% {{ opacity: 0.25; transform: scale(0.7); }} }}
+    @keyframes spc {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}"""
+
+    body = f"""  <line x1="28" y1="{mid_y}" x2="{mid_x - 42}" y2="{mid_y}" stroke="{C['dim']}" stroke-width="1.2" stroke-dasharray="4 6" class="df"/>
+  <line x1="{mid_x + 42}" y1="{mid_y}" x2="{w - 28}" y2="{mid_y}" stroke="{C['dim']}" stroke-width="1.2" stroke-dasharray="4 6" class="df"/>
+  <!-- Opposing shooting light orbs meeting at the center star -->
+  <circle cx="28" cy="{mid_y}" r="2.8" fill="{C['sky']}">
+    <animate attributeName="cx" values="28;{mid_x - 42:.1f}" dur="3.0s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0" dur="3.0s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="{w - 28}" cy="{mid_y}" r="2.8" fill="{C['rose']}">
+    <animate attributeName="cx" values="{w - 28};{mid_x + 42:.1f}" dur="3.0s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0" dur="3.0s" repeatCount="indefinite"/>
+  </circle>
+  {star4(mid_x - 22, mid_y, 4.6, C['lavender'], 0.92, "tw1")}
+  <g class="spin-c">{star4(mid_x, mid_y, 7.6, C['white'], 0.98)}</g>
+  {star4(mid_x + 22, mid_y, 4.6, C['sky'], 0.92, "tw1")}"""
+    return svg_wrap(w, h, "Animated Starlight Divider", "", styles, body)
+
+
+# =====================================================================
+# 4. FULL-MOTION COZY CODING DESK (assets/desk.svg, 460x300)
+#    Live Typing Laptop + Amp EQ Bars + Wagging Cat Tail + Window Shooting Star + UNDIP Halo
+# =====================================================================
+def build_desk(undip_uri: str) -> str:
+    defs = common_bg_defs("desk") + f"""
+    <radialGradient id="desk-lamp-glow" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="{C['lavender']}" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="{C['void']}" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="desk-undip-clip"><circle cx="68" cy="78" r="23"/></clipPath>
+    <clipPath id="desk-win-clip"><rect x="304" y="54" width="114" height="84" rx="2"/></clipPath>"""
+
+    styles = """    .sway { animation: sway 4.6s ease-in-out infinite; }
+    .spin-slow { animation: sp 18s linear infinite; }
+    .steam1 { animation: steam 2.3s ease-in-out infinite; }
+    .steam2 { animation: steam 2.3s ease-in-out infinite 0.8s; }
+    .steam3 { animation: steam 2.3s ease-in-out infinite 1.5s; }
+    .zzz1 { animation: zzz 2.8s ease-in-out infinite; }
+    .zzz2 { animation: zzz 2.8s ease-in-out infinite 0.85s; }
+    .zzz3 { animation: zzz 2.8s ease-in-out infinite 1.7s; }
+    .cur { animation: cur 0.85s steps(2, start) infinite; }
+    .led { animation: ld 1.5s ease-in-out infinite; }
+    .cat-b { animation: cb 3.0s ease-in-out infinite; transform-origin: 42px 38px; }
+    .tail { animation: twag 2.6s ease-in-out infinite; transform-origin: 70px 34px; }
+    .tw { animation: tws 2.6s ease-in-out infinite; }
+    .wshoot { animation: ws 5.2s linear infinite; }
+    @keyframes sway { 0%, 100% { transform: rotate(-2.8deg); } 50% { transform: rotate(2.8deg); } }
+    @keyframes sp { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes steam { 0% { opacity: 0; transform: translateY(4px); } 45% { opacity: 0.82; } 100% { opacity: 0; transform: translateY(-10px); } }
+    @keyframes zzz { 0% { opacity: 0; transform: translate(0px, 4px); } 45% { opacity: 0.95; } 100% { opacity: 0; transform: translate(8px, -12px); } }
+    @keyframes cur { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes ld { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    @keyframes cb { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.06); } }
+    @keyframes twag { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.7); } }
+    @keyframes ws { 0%, 62% { transform: translate(0px, 0px); opacity: 0; } 68% { opacity: 0.95; } 85% { transform: translate(-84px, 38px); opacity: 0; } 100% { opacity: 0; } }"""
+
+    body = f"""  <rect width="460" height="300" rx="8" fill="url(#desk-bg)"/>
+  <rect width="460" height="300" rx="8" fill="url(#desk-nebula-l)"/>
+  <rect width="460" height="300" rx="8" fill="url(#desk-dots)"/>
+  <rect width="460" height="300" rx="8" fill="url(#desk-scan)"/>
+  {rpg_box(6, 6, 448, 288, fill=C['void'], border=C['white'], outer_w=2.4, inset=5, fill_opacity=0.68)}
+
+  <ellipse cx="222" cy="148" rx="164" ry="96" fill="url(#desk-lamp-glow)">
+    <animate attributeName="opacity" values="0.7;1;0.7" dur="4.6s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Top scene bar -->
+  <line x1="14" y1="36" x2="446" y2="36" stroke="{C['white']}" stroke-width="1" opacity="0.45"/>
+  <text x="26" y="26" fill="{C['muted']}" font-size="10.5" letter-spacing="1.6">▸ ROOM // DESK.SCENE</text>
+  <text x="434" y="26" text-anchor="end" fill="{C['lavender']}" font-size="10.5">✦ FOCUSED</text>
+
+  <!-- Fixed UNDIP Wall Medallion with Rotating Starlight Halo -->
+  <circle cx="68" cy="49" r="1.8" fill="{C['white']}" opacity="0.65"/>
+  <line x1="68" y1="51" x2="68" y2="55" stroke="{C['white']}" stroke-width="1" opacity="0.5"/>
+  {undip_crest_medallion(68, 78, 24.5, undip_uri, "desk")}
+
+  <!-- Electric Guitar Mounted Cleanly on Wall + Floating Music Note -->
+  <g transform="translate(154, 82) rotate(16) scale(0.36)">
+    <path d="M -6 -66 L -9 -98 C -9 -105 -1 -108 4 -103 C 8 -99 7 -86 6 -66 Z"
+          fill="{C['card']}" stroke="{C['white']}" stroke-width="2.4" stroke-linejoin="round"/>
+    <rect x="-6.8" y="-66" width="13.6" height="86" rx="1.2" fill="#151226" stroke="{C['white']}" stroke-width="2.2"/>
+    <path d="M -7 20 C -10 10 -18 8 -21 15 C -24 22 -16 32 -18 42 C -20 52 -30 62 -28 77 C -26 92 -12 99 1 99 C 15 99 27 91 28 75 C 29 61 21 53 20 43 C 19 35 26 29 24 22 C 21 16 14 20 7 24 Z"
+          fill="#0d0b1a" stroke="{C['white']}" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M -14 29 C -14 40 -17 50 -14 62 C -10 72 4 76 16 70 C 18 58 14 44 12 31 Z"
+          fill="{C['card']}" stroke="{C['lavender']}" stroke-width="1.5" opacity="0.9"/>
+    <rect x="-9" y="32" width="18" height="5" rx="2" fill="{C['white']}"/>
+    <rect x="-9" y="45" width="18" height="5" rx="2" fill="{C['white']}"/>
+    <rect x="-9" y="58" width="18" height="5" rx="2" fill="{C['sky']}"/>
+    <rect x="-10" y="70" width="20" height="7" rx="1.5" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.8"/>
+    <line x1="-3.5" y1="-66" x2="-3.5" y2="72" stroke="{C['sky']}" stroke-width="1.2"/>
+    <line x1="0" y1="-66" x2="0" y2="72" stroke="{C['white']}" stroke-width="1.2"/>
+    <line x1="3.5" y1="-66" x2="3.5" y2="72" stroke="{C['lavender']}" stroke-width="1.2"/>
+  </g>
+  <text x="176" y="74" fill="{C['sky']}" font-size="10" font-weight="800">♪
+    <animate attributeName="y" values="80;56" dur="3.0s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0.9;0" dur="3.0s" repeatCount="indefinite"/>
+  </text>
+
+  <!-- Night Sky Window with Shooting Star & Twinkling Stars -->
+  <rect x="304" y="54" width="114" height="84" rx="2" fill="#0b0818" stroke="{C['white']}" stroke-width="1.6"/>
+  <g clip-path="url(#desk-win-clip)">
+    <line x1="406" y1="62" x2="424" y2="54" stroke="{C['sky']}" stroke-width="1.4" stroke-linecap="round" class="wshoot"/>
+    {star4(326, 74, 4.4, C['white'], 0.94, "tw")}
+    {star4(390, 72, 3.8, C['lavender'], 0.9, "tw")}
+    {star4(336, 120, 3.4, C['sky'], 0.88, "tw")}
+    <circle cx="386" cy="116" r="14" fill="{C['amber']}" opacity="0.12">
+      <animate attributeName="opacity" values="0.06;0.18;0.06" dur="3.4s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M 388 106 A 11 11 0 1 0 396 123 A 8.5 8.5 0 1 1 388 106 Z" fill="{C['amber']}" opacity="0.92"/>
+  </g>
+  <line x1="361" y1="54" x2="361" y2="138" stroke="{C['white']}" stroke-width="1" opacity="0.48"/>
+  <line x1="304" y1="96" x2="418" y2="96" stroke="{C['white']}" stroke-width="1" opacity="0.48"/>
+
+  <!-- Mini Hanging Black Lightbulb -->
+  {black_lightbulb(228, 36, 34, 0.56, "sway")}
+
+  <!-- Desk Surface + Breathing Screen Glow -->
+  <ellipse cx="118" cy="214" rx="70" ry="5.5" fill="{C['lavender']}" opacity="0.22">
+    <animate attributeName="opacity" values="0.14;0.32;0.14" dur="2.4s" repeatCount="indefinite"/>
+  </ellipse>
+  <rect x="24" y="214" width="412" height="14" rx="2" fill="{C['card']}" stroke="{C['white']}" stroke-width="1.8"/>
+  <rect x="38" y="228" width="12" height="50" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.4"/>
+  <rect x="410" y="228" width="12" height="50" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.4"/>
+
+  <!-- Open Laptop with Live Typing Animated Code Lines -->
+  <g transform="translate(52, 128)">
+    <rect x="0" y="0" width="118" height="76" rx="4" fill="{C['lavender']}" opacity="0.18"/>
+    <rect x="6" y="6" width="106" height="68" rx="3" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.8"/>
+    <rect x="12" y="12" width="94" height="56" rx="1" fill="#080612" stroke="{C['dim']}" stroke-width="1"/>
+    <rect x="18" y="19" width="32" height="3.5" rx="1" fill="{C['lavender']}"/>
+    <rect x="54" y="19" width="22" height="3.5" rx="1" fill="{C['sky']}">
+      <animate attributeName="width" values="0;26;26;0" dur="3.6s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="24" y="28" width="46" height="3.5" rx="1" fill="{C['white']}" opacity="0.85">
+      <animate attributeName="width" values="10;52;52;10" dur="4.2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="24" y="37" width="28" height="3.5" rx="1" fill="{C['mint']}"/>
+    <rect x="56" y="37" width="34" height="3.5" rx="1" fill="{C['rose']}">
+      <animate attributeName="width" values="4;38;38;4" dur="3.2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="18" y="46" width="40" height="3.5" rx="1" fill="{C['sky']}">
+      <animate attributeName="width" values="14;64;64;14" dur="3.9s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="18" y="55" width="20" height="3.5" rx="1" fill="{C['lavender']}"/>
+    <rect x="42" y="54" width="6" height="6" fill="{C['white']}" class="cur"/>
+    <path d="M 0 74 L 118 74 L 128 86 L -10 86 Z" fill="{C['card']}" stroke="{C['white']}" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Mini Desktop Guitar Amp with Live Mini EQ Bars & Power LED -->
+  <g transform="translate(194, 186)">
+    <rect x="0" y="4" width="34" height="24" rx="2" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.6"/>
+    <rect x="4" y="11" width="26" height="13" rx="1" fill="{C['void']}" stroke="{C['dim']}" stroke-width="1"/>
+    <!-- Live mini EQ bars inside amp grill -->
+    <rect x="7" y="16" width="3" height="6" fill="{C['sky']}">
+      <animate attributeName="height" values="2;9;3;8;2" dur="1.1s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="20;13;19;14;20" dur="1.1s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="12" y="14" width="3" height="8" fill="{C['lavender']}">
+      <animate attributeName="height" values="8;3;10;4;8" dur="0.95s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="14;19;12;18;14" dur="0.95s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="17" y="15" width="3" height="7" fill="{C['rose']}">
+      <animate attributeName="height" values="3;9;4;7;3" dur="1.25s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="19;13;18;15;19" dur="1.25s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="22" y="17" width="3" height="5" fill="{C['mint']}">
+      <animate attributeName="height" values="6;2;8;3;6" dur="1.05s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="16;20;14;19;16" dur="1.05s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="8" cy="7.5" r="1.3" fill="{C['amber']}"/>
+    <circle cx="14" cy="7.5" r="1.3" fill="{C['sky']}"/>
+    <circle cx="28" cy="7.5" r="1.7" fill="{C['mint']}" class="led"/>
+  </g>
+
+  <!-- Red Sketchbook -->
+  <g transform="translate(236, 196)">
+    <rect x="0" y="5" width="44" height="13" rx="1.5" fill="{C['crimson']}" stroke="{C['white']}" stroke-width="1.5"/>
+    <line x1="6" y1="5" x2="6" y2="18" stroke="{C['white']}" stroke-width="1.2"/>
+    <line x1="12" y1="11" x2="36" y2="11" stroke="{C['white']}" stroke-width="1" opacity="0.72"/>
+  </g>
+
+  <!-- Coffee Mug + 3 Wisps of Rising Steam -->
+  <g transform="translate(290, 182)">
+    <path d="M 6 -4 C 3 -10 9 -14 6 -20" fill="none" stroke="{C['white']}" stroke-width="1.3" stroke-linecap="round" class="steam1"/>
+    <path d="M 12 -2 C 9 -9 15 -13 12 -19" fill="none" stroke="{C['sky']}" stroke-width="1.3" stroke-linecap="round" class="steam2"/>
+    <path d="M 18 -5 C 15 -11 21 -15 18 -21" fill="none" stroke="{C['lavender']}" stroke-width="1.1" stroke-linecap="round" class="steam3"/>
+    <rect x="0" y="4" width="22" height="28" rx="3" fill="{C['void']}" stroke="{C['white']}" stroke-width="1.8"/>
+    <path d="M 22 10 C 30 10 30 24 22 24" fill="none" stroke="{C['white']}" stroke-width="1.8"/>
+    <rect x="4" y="13" width="14" height="5" fill="{C['lavender']}" opacity="0.75"/>
+  </g>
+
+  <!-- Sleeping Black Cat: Breathing Chest + Swishing Tail + Floating Zzz -->
+  <g transform="translate(332, 174)">
+    <ellipse cx="42" cy="38" rx="42" ry="6" fill="{C['lavender']}" opacity="0.24"/>
+    <path d="M 70 34 C 85 32 87 19 76 17" fill="none" stroke="{C['white']}" stroke-width="2" stroke-linecap="round" class="tail"/>
+    <g class="cat-b">
+      <path d="M 12 38 C 8 22 22 12 42 12 C 62 12 74 22 72 38 Z" fill="#050409" stroke="{C['white']}" stroke-width="1.9" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="13" fill="#050409" stroke="{C['white']}" stroke-width="1.9"/>
+      <polygon points="14,15 16,5 22,12" fill="#050409" stroke="{C['white']}" stroke-width="1.7" stroke-linejoin="round"/>
+      <polygon points="26,12 32,5 34,15" fill="#050409" stroke="{C['white']}" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M 17 24 Q 20 21 22 24" fill="none" stroke="{C['white']}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M 26 24 Q 29 21 31 24" fill="none" stroke="{C['white']}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="24" cy="28" r="1.2" fill="{C['rose']}"/>
+    </g>
+    <text x="38" y="4" fill="{C['white']}" font-size="10" font-weight="700" class="zzz1">z</text>
+    <text x="48" y="-5" fill="{C['lavender']}" font-size="11.5" font-weight="700" class="zzz2">z</text>
+    <text x="58" y="-14" fill="{C['sky']}" font-size="13" font-weight="700" class="zzz3">Z</text>
+  </g>
+
+  <text x="230" y="264" text-anchor="middle" fill="{C['muted']}" font-size="11">waiting for something to ship...</text>"""
+
+    return svg_wrap(460, 300, "Full-motion coding desk with UNDIP crest, electric guitar, live laptop code, amp EQ, coffee, and sleeping cat", defs, styles, body)
+
+
+# =====================================================================
+# 5. FULL-MOTION RPG STATUS WINDOW / NEOFETCH (Desktop 1200x430 & Mobile 480x820)
+#    Bobbing Island + Liquid Shimmer HEART/JUICE Bars + CRT Scan + Swatch Wave
+# =====================================================================
+NEO_ROWS = [
+    ("NAME", "Reza Widya Utama (Publisher: Widyatama)", C["white"]),
+    ("HANDLE", "@WidyatamaX", C["lavender"]),
+    ("ROLE", "Software Developer · Creative Motion & 3D", C["sky"]),
+    ("ACADEMIC", "Animal Science (S1) - FPP UNDIP, Sem. 5", C["amber"]),
+    ("PLATFORMS", "Web (PWA) · Desktop (Tauri v2) · Android (Capacitor)", C["white"]),
+    ("LANGUAGES", "TypeScript · Rust · Python · JavaScript · Java", C["white"]),
+    ("CREATIVE", "After Effects · Premiere Pro · Blender", C["rose"]),
+    ("AI AGENTS", "Gemini · Antigravity · OpenCode · Hermes", C["lavender"]),
+    ("HOBBY", "Electric Guitar & Coffee ✦", C["mint"]),
+    ("LOCATION", "Semarang, Indonesia", C["amber"]),
+]
+
+NEO_ROWS_MOBILE = [
+    ("NAME", "Reza Widya Utama", C["white"]),
+    ("HANDLE", "@WidyatamaX", C["lavender"]),
+    ("ROLE", "Software Dev · Motion & 3D", C["sky"]),
+    ("ACADEMIC", "Animal Science - UNDIP S5", C["amber"]),
+    ("PLATFORMS", "PWA · Tauri v2 · Capacitor", C["white"]),
+    ("LANGUAGES", "TS · Rust · Python · JS", C["white"]),
+    ("CREATIVE", "AE · Premiere · Blender", C["rose"]),
+    ("AI AGENTS", "Gemini · Antigravity · OpenCode · Hermes", C["lavender"]),
+    ("HOBBY", "Electric Guitar ✦", C["mint"]),
+    ("LOCATION", "Semarang, Indonesia", C["amber"]),
+]
+
+
+def status_card_svg(x: float, y: float, w: float, h: float, uid: str) -> str:
+    cx = x + w / 2
+    bar_w = w - 68
+    return f"""  <g>
+    {rpg_box(x, y, w, h, fill=C['void'], border=C['white'], outer_w=2.4, inset=5, corners=True)}
+    <rect x="{x + 12}" y="{y + 12}" width="{w - 24}" height="32" rx="1" fill="#1e2246" stroke="{C['sky']}" stroke-width="1.3"/>
+    <text x="{cx}" y="{y + 33}" text-anchor="middle" fill="{C['sky']}" font-size="13.5" font-weight="800" letter-spacing="2.6">FOCUSED</text>
+
+    <rect x="{x + 18}" y="{y + 54}" width="{w - 36}" height="178" rx="2" fill="#0b0918" stroke="{C['white']}" stroke-width="1.8"/>
+    <rect x="{x + 23}" y="{y + 59}" width="{w - 46}" height="168" fill="none" stroke="{C['dim']}" stroke-width="1" stroke-dasharray="3 4"/>
+    <circle cx="{cx}" cy="{y + 135}" r="64" fill="{C['lavender']}" opacity="0.1"/>
+    {star4(x + 48, y + 86, 5.2, C['white'], 0.94, 'tw1')}
+    {star4(x + w - 48, y + 92, 6.2, C['lavender'], 0.94, 'tw2')}
+    {star4(x + 62, y + 188, 4.4, C['sky'], 0.9, 'tw2')}
+    {star4(x + w - 58, y + 182, 4.6, C['rose'], 0.9, 'tw1')}
+
+    {black_lightbulb(cx, y + 59, 34, 0.86, "sway")}
+    <!-- Gently floating island + cat + code glyph -->
+    <g class="isle">
+      <path d="M {cx - 64} {y + 194} Q {cx} {y + 182} {cx + 64} {y + 194} L {cx + 46} {y + 210} L {cx - 46} {y + 210} Z"
+            fill="{C['card']}" stroke="{C['white']}" stroke-width="1.4"/>
+      <circle cx="{cx + 22}" cy="{y + 181}" r="6.5" fill="#050409" stroke="{C['white']}" stroke-width="1.3"/>
+      <polygon points="{cx + 16},{y + 177} {cx + 18},{y + 170} {cx + 21},{y + 175}" fill="#050409" stroke="{C['white']}" stroke-width="1.1"/>
+      <polygon points="{cx + 23},{y + 175} {cx + 26},{y + 170} {cx + 28},{y + 177}" fill="#050409" stroke="{C['white']}" stroke-width="1.1"/>
+      <text x="{cx - 24}" y="{y + 186}" fill="{C['lavender']}" font-size="10.5" font-weight="700">&lt;/&gt;</text>
+    </g>
+
+    <!-- HEART bar with animated liquid shimmer -->
+    <path d="M {x + 26} {y + 258} C {x + 26} {y + 253} {x + 33} {y + 253} {x + 33} {y + 258} C {x + 33} {y + 253} {x + 40} {y + 253} {x + 40} {y + 258} C {x + 40} {y + 264} {x + 33} {y + 268} {x + 33} {y + 268} C {x + 33} {y + 268} {x + 26} {y + 264} {x + 26} {y + 258} Z" fill="{C['crimson']}" class="hp"/>
+    <clipPath id="{uid}-hb"><rect x="{x + 50}" y="{y + 252}" width="{bar_w - 4}" height="14"/></clipPath>
+    <rect x="{x + 48}" y="{y + 250}" width="{bar_w}" height="18" rx="1" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.5"/>
+    <rect x="{x + 50}" y="{y + 252}" width="{bar_w - 4}" height="14" fill="{C['crimson']}" opacity="0.92"/>
+    <g clip-path="url(#{uid}-hb)">
+      <rect x="{x + 50}" y="{y + 252}" width="64" height="14" fill="{C['white']}" opacity="0.32" class="bsh1"/>
+    </g>
+    <text x="{x + 56}" y="{y + 263}" fill="{C['void']}" font-size="10.5" font-weight="800">HEART</text>
+    <text x="{x + 44 + bar_w}" y="{y + 263}" text-anchor="end" fill="{C['void']}" font-size="10.5" font-weight="800">100/100</text>
+
+    <!-- JUICE bar with animated liquid shimmer -->
+    <path d="M {x + 33} {y + 280} C {x + 33} {y + 280} {x + 40} {y + 289} {x + 40} {y + 293} A 7 7 0 0 1 {x + 26} {y + 293} C {x + 26} {y + 289} {x + 33} {y + 280} {x + 33} {y + 280} Z" fill="{C['sky']}" class="hp"/>
+    <clipPath id="{uid}-jb"><rect x="{x + 50}" y="{y + 282}" width="{bar_w - 4}" height="14"/></clipPath>
+    <rect x="{x + 48}" y="{y + 280}" width="{bar_w}" height="18" rx="1" fill="{C['deep']}" stroke="{C['white']}" stroke-width="1.5"/>
+    <rect x="{x + 50}" y="{y + 282}" width="{bar_w - 4}" height="14" fill="{C['sky']}" opacity="0.92"/>
+    <g clip-path="url(#{uid}-jb)">
+      <rect x="{x + 50}" y="{y + 282}" width="64" height="14" fill="{C['white']}" opacity="0.32" class="bsh2"/>
+    </g>
+    <text x="{x + 56}" y="{y + 293}" fill="{C['void']}" font-size="10.5" font-weight="800">JUICE</text>
+    <text x="{x + 44 + bar_w}" y="{y + 293}" text-anchor="end" fill="{C['void']}" font-size="10.5" font-weight="800">99/99</text>
+
+    <line x1="{x + 18}" y1="{y + 314}" x2="{x + w - 18}" y2="{y + 314}" stroke="{C['dim']}" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="{x + 22}" y="{y + 338}" fill="{C['muted']}" font-size="11.5" font-weight="700">LVL. 2026</text>
+    <text x="{x + w - 22}" y="{y + 338}" text-anchor="end" fill="{C['lavender']}" font-size="11.5" font-weight="700">DEVELOPER</text>
   </g>"""
 
-    return svg_wrap(width, 52, f"{label} - {sub}", defs, styles, body)
 
+def build_neofetch_desktop() -> str:
+    defs = common_bg_defs("neo")
+    styles = """    .sway { animation: sway 4.8s ease-in-out infinite; }
+    .tw1 { animation: tws 2.5s ease-in-out infinite; }
+    .tw2 { animation: tws 3.4s ease-in-out infinite 0.9s; }
+    .hp { animation: hp 1.8s ease-in-out infinite; }
+    .cur { animation: cur 0.95s steps(2, start) infinite; }
+    .isle { animation: isl 3.8s ease-in-out infinite; }
+    .bsh1 { animation: bsh 3.2s linear infinite; }
+    .bsh2 { animation: bsh 3.2s linear infinite 1.6s; }
+    .tscan { animation: tsc 5.5s linear infinite; }
+    .sw0 { animation: swv 2.4s ease-in-out infinite 0.0s; }
+    .sw1 { animation: swv 2.4s ease-in-out infinite 0.2s; }
+    .sw2 { animation: swv 2.4s ease-in-out infinite 0.4s; }
+    .sw3 { animation: swv 2.4s ease-in-out infinite 0.6s; }
+    .sw4 { animation: swv 2.4s ease-in-out infinite 0.8s; }
+    .sw5 { animation: swv 2.4s ease-in-out infinite 1.0s; }
+    .sw6 { animation: swv 2.4s ease-in-out infinite 1.2s; }
+    .sw7 { animation: swv 2.4s ease-in-out infinite 1.4s; }
+    @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.22; transform: scale(0.7); } }
+    @keyframes hp { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+    @keyframes cur { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes isl { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes bsh { 0% { transform: translateX(-80px); } 100% { transform: translateX(300px); } }
+    @keyframes tsc { 0% { transform: translateY(-30px); } 100% { transform: translateY(390px); } }
+    @keyframes swv { 0%, 100% { transform: translateY(0px); opacity: 0.78; } 50% { transform: translateY(-4px); opacity: 1; } }"""
 
-# =====================================================================
-# 6. R&D VAULT / CLASSIFIED LEAKS (1200x340) - MYSTERIOUS REDACTED SIGNALS
-# =====================================================================
-def build_vault_leaks(theme_name: str) -> str:
-    t = THEMES[theme_name]
-    is_dark = theme_name == "dark"
-    uid = f"vault-{theme_name}"
-    defs = surface_defs(uid, t, is_dark) + f"""
-    <clipPath id="{uid}-clip"><rect width="1200" height="340" rx="18"/></clipPath>
-    <linearGradient id="{uid}-scanline" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{t['gold']}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="{t['gold']}" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="{t['gold']}" stop-opacity="0"/>
-    </linearGradient>"""
-
-    styles = """    .scan { animation: scanY 4.6s linear infinite; }
-    .blink-r { animation: blinkR 1.9s steps(2, start) infinite; }
-    .radar-rot { animation: radarSpin 6.5s linear infinite; transform-origin: 1054px 168px; }
-    .node-pulse-1 { animation: np 2.2s ease-in-out infinite; }
-    .node-pulse-2 { animation: np 2.2s ease-in-out infinite 0.7s; }
-    .node-pulse-3 { animation: np 2.2s ease-in-out infinite 1.4s; }
-    .prog-slide { animation: pslide 3.4s ease-in-out infinite; }
-    @keyframes scanY { 0% { transform: translateY(-40px); } 100% { transform: translateY(340px); } }
-    @keyframes blinkR { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.35; } }
-    @keyframes radarSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes np { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-    @keyframes pslide { 0% { transform: translateX(-80px); } 100% { transform: translateX(340px); } }"""
-
-    # Animated DSP audio bars for SIGNAL_01 (Rust audio DSP + vibrating guitar string)
-    bar_heights = [12, 26, 38, 20, 44, 30, 16, 40, 28, 18, 36, 46, 24, 14, 32, 22]
-    dsp_bars = []
-    for idx, bh in enumerate(bar_heights):
-        bx = 56 + idx * 14
-        min_h = max(6, bh // 3)
-        dur = f"{1.1 + (idx % 5) * 0.22:.2f}s"
-        col = t["gold"] if idx % 3 == 0 else t["emerald_led"]
-        dsp_bars.append(
-            f'      <rect x="{bx}" y="{198 - bh/2:.1f}" width="7" height="{bh}" rx="3.5" fill="{col}" opacity="0.88">\n'
-            f'        <animate attributeName="height" values="{min_h};{bh};{min_h}" dur="{dur}" repeatCount="indefinite"/>\n'
-            f'        <animate attributeName="y" values="{198 - min_h/2:.1f};{198 - bh/2:.1f};{198 - min_h/2:.1f}" dur="{dur}" repeatCount="indefinite"/>\n'
-            f"      </rect>"
+    rows_svg = []
+    for i, (k, v, col) in enumerate(NEO_ROWS):
+        ry = 110 + i * 26.5
+        rows_svg.append(
+            f'  <text x="412" y="{ry:.1f}" fill="{C["lavender"]}" font-size="13.5" font-weight="700">{esc(k)}</text>\n'
+            f'  <text x="536" y="{ry:.1f}" fill="{C["dim"]}" font-size="13.5">:</text>\n'
+            f'  <text x="556" y="{ry:.1f}" fill="{col}" font-size="13.5" font-weight="600">{esc(v)}</text>'
         )
 
-    # Vibrating string across SIGNAL_01 DSP scope
-    dsp_string = (
-        f'      <path d="M 52 198 Q 168 198 286 198" fill="none" stroke="{t["ivory"] if is_dark else t["forest"]}" stroke-width="1.3" opacity="0.7">\n'
-        f'        <animate attributeName="d" values="M 52 198 Q 168 188 286 198;M 52 198 Q 168 208 286 198;M 52 198 Q 168 188 286 198" dur="1.7s" repeatCount="indefinite"/>\n'
-        f"      </path>"
+    swatches = [C["white"], C["lavender"], C["periwinkle"], C["sky"], C["mint"], C["amber"], C["rose"], C["crimson"]]
+    swatch_svg = "\n  ".join(
+        f'<rect x="{412 + idx * 34}" y="382" width="26" height="12" rx="1.5" fill="{col}" class="sw{idx}"/>'
+        for idx, col in enumerate(swatches)
     )
 
-    body = f"""  <g clip-path="url(#{uid}-clip)">
-    <rect width="1200" height="340" fill="url(#{uid}-bg)"/>
-    <rect width="1200" height="340" fill="url(#{uid}-grid)"/>
-    <rect width="1200" height="340" fill="url(#{uid}-mesh-b)"/>
-    <rect x="1" y="1" width="1198" height="338" rx="17" fill="none" stroke="{t['border']}" stroke-width="1.4"/>
+    body = f"""  <rect width="1200" height="430" rx="10" fill="url(#neo-bg)"/>
+  <rect width="1200" height="430" rx="10" fill="url(#neo-nebula-l)"/>
+  <rect width="1200" height="430" rx="10" fill="url(#neo-nebula-r)"/>
+  <rect width="1200" height="430" rx="10" fill="url(#neo-dots)"/>
+  <rect width="1200" height="430" rx="10" fill="url(#neo-scan)"/>
 
-    <!-- Subtle full-height telemetry radar scanline -->
-    <rect x="0" y="0" width="1200" height="28" fill="url(#{uid}-scanline)" class="scan"/>
+  {status_card_svg(26, 26, 332, 378, "neo")}
 
-    <!-- LEFT CARD: SIGNAL_01 // REDACTED (Rust Real-Time Audio DSP for Musicians) -->
-    <rect x="28" y="26" width="558" height="288" rx="14" fill="{t['card']}" stroke="{t['gold']}" stroke-width="1.2" stroke-opacity="0.7"/>
-    <rect x="50" y="46" width="218" height="24" rx="12" fill="{t['forest']}" stroke="{t['gold']}" stroke-width="1"/>
-    <circle cx="64" cy="58" r="3.5" fill="{t['gold']}" class="blink-r"/>
-    <text x="76" y="61.5" fill="{t['ivory']}" font-size="10.5" font-weight="700" letter-spacing="1.2" class="mono">[SIGNAL_01 // REDACTED]</text>
-    <text x="562" y="61.5" text-anchor="end" fill="{t['muted']}" font-size="10.5" class="mono">ENC: AES-LAB</text>
+  {rpg_box(380, 26, 794, 378, fill=C['void'], border=C['white'], outer_w=2.4, inset=5, corners=True)}
+  <clipPath id="neo-term-c"><rect x="386" y="32" width="782" height="366"/></clipPath>
+  <g clip-path="url(#neo-term-c)">
+    <rect x="386" y="32" width="782" height="28" fill="url(#neo-vscan)" class="tscan"/>
+  </g>
 
-    <text x="50" y="102" fill="{t['text']}" font-size="22" font-weight="700" class="serif">Project</text>
-    <rect x="134" y="83" width="138" height="24" rx="4" fill="{t['text']}" opacity="0.88" class="blink-r"/>
-    <text x="203" y="99" text-anchor="middle" fill="{t['bg']}" font-size="11" font-weight="700" letter-spacing="1.4" class="mono">[REDACTED]</text>
+  <text x="412" y="62" fill="{C['sky']}" font-size="14" font-weight="700">▸ reza@widyatamax</text>
+  <text x="582" y="62" fill="{C['muted']}" font-size="13.5">~  status --all</text>
+  <rect x="716" y="49" width="8" height="14" fill="{C['lavender']}" class="cur"/>
+  <text x="1146" y="62" text-anchor="end" fill="{C['muted']}" font-size="11.5" letter-spacing="1.5">[NIGHTSCAPE OS]</text>
+  <line x1="406" y1="78" x2="1148" y2="78" stroke="{C['dim']}" stroke-width="1.2" stroke-dasharray="4 4"/>
 
-    <text x="50" y="128" fill="{t['text_sub']}" font-size="13.5">Low-level Rust audio DSP engine and 100% offline practice</text>
-    <text x="50" y="147" fill="{t['text_sub']}" font-size="13.5">toolkit for musicians - cross-platform Windows &amp; Android.</text>
+  {"".join(rows_svg)}
 
-    <!-- Live Audio Waveform + Vibrating String Scope -->
-    <rect x="48" y="166" width="248" height="64" rx="8" fill="{t['card_inner']}" stroke="{t['border']}" stroke-width="1"/>
-    {"".join(dsp_bars)}
-    {dsp_string}
+  {swatch_svg}
+  <text x="1146" y="392" text-anchor="end" fill="{C['muted']}" font-size="11">SEMARANG // DEC 2026</text>"""
 
-    <!-- Signal Spec Side Note -->
-    <text x="314" y="185" fill="{t['gold']}" font-size="10.5" font-weight="700" class="mono">CORE ENGINE</text>
-    <text x="314" y="203" fill="{t['text']}" font-size="12.5" font-weight="600">Rust Real-Time DSP</text>
-    <text x="314" y="221" fill="{t['muted']}" font-size="11" class="mono">Zero-Latency - Offline</text>
+    return svg_wrap(1200, 430, "Full-motion status window and Neofetch for Reza Widya Utama", defs, styles, body)
 
-    <!-- Encrypted Progress Bar -->
-    <text x="50" y="256" fill="{t['muted']}" font-size="10.5" letter-spacing="1.2" class="mono">BUILD TELEMETRY  -  ENCRYPTED STREAM</text>
-    <text x="562" y="256" text-anchor="end" fill="{t['gold']}" font-size="10.5" class="mono">[LOCKED]</text>
-    <clipPath id="{uid}-p1"><rect x="50" y="266" width="512" height="10" rx="5"/></clipPath>
-    <rect x="50" y="266" width="512" height="10" rx="5" fill="{t['card_inner']}" stroke="{t['border']}" stroke-width="1"/>
-    <g clip-path="url(#{uid}-p1)">
-      <rect x="50" y="266" width="330" height="10" fill="{t['sage']}"/>
-      <rect x="50" y="266" width="90" height="10" fill="{t['gold']}" opacity="0.85" class="prog-slide"/>
-    </g>
-    <text x="50" y="298" fill="{t['muted']}" font-size="10.5" class="mono">STATUS: INTERNAL R&amp;D  -  RELEASE WINDOW UNANNOUNCED</text>
 
-    <!-- RIGHT CARD: SIGNAL_02 // IN THE LAB (Offline Utilities + Multi-Agent AI + Strategic Tools) -->
-    <rect x="614" y="26" width="558" height="288" rx="14" fill="{t['card']}" stroke="{t['glass_stroke']}" stroke-width="1.2"/>
-    <rect x="636" y="46" width="230" height="24" rx="12" fill="{t['forest']}" stroke="{t['emerald_led']}" stroke-width="1"/>
-    <circle cx="650" cy="58" r="3.5" fill="{t['emerald_led']}" class="node-pulse-1"/>
-    <text x="662" y="61.5" fill="{t['ivory']}" font-size="10.5" font-weight="700" letter-spacing="1.2" class="mono">[SIGNAL_02 // IN THE LAB]</text>
-    <text x="1148" y="61.5" text-anchor="end" fill="{t['emerald_led']}" font-size="10.5" class="mono">ACTIVE NODE</text>
+def build_neofetch_mobile() -> str:
+    defs = common_bg_defs("neom")
+    styles = """    .sway { animation: sway 4.8s ease-in-out infinite; }
+    .tw1 { animation: tws 2.5s ease-in-out infinite; }
+    .tw2 { animation: tws 3.4s ease-in-out infinite 0.9s; }
+    .hp { animation: hp 1.8s ease-in-out infinite; }
+    .isle { animation: isl 3.8s ease-in-out infinite; }
+    .bsh1 { animation: bsh 3.2s linear infinite; }
+    .bsh2 { animation: bsh 3.2s linear infinite 1.6s; }
+    @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.22; transform: scale(0.7); } }
+    @keyframes hp { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+    @keyframes isl { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes bsh { 0% { transform: translateX(-80px); } 100% { transform: translateX(380px); } }"""
 
-    <text x="636" y="102" fill="{t['text']}" font-size="22" font-weight="700" class="serif">Lab Experiments</text>
-    <rect x="852" y="83" width="246" height="24" rx="4" fill="{t['card_inner']}" stroke="{t['gold']}" stroke-width="1"/>
-    <text x="975" y="99" text-anchor="middle" fill="{t['gold']}" font-size="10" font-weight="700" letter-spacing="1.0" class="mono">[CLASSIFIED / WORK IN PROGRESS]</text>
+    rows_svg = []
+    for i, (k, v, col) in enumerate(NEO_ROWS_MOBILE):
+        ry = 486 + i * 28.5
+        vfs = 11.0 if len(v) > 30 else 12.5
+        rows_svg.append(
+            f'  <text x="42" y="{ry:.1f}" fill="{C["lavender"]}" font-size="12.5" font-weight="700">{esc(k)}</text>\n'
+            f'  <text x="138" y="{ry:.1f}" fill="{C["dim"]}" font-size="12.5">:</text>\n'
+            f'  <text x="152" y="{ry:.1f}" fill="{col}" font-size="{vfs}" font-weight="600">{esc(v)}</text>'
+        )
 
-    <text x="636" y="130" fill="{t['text_sub']}" font-size="13.5">Local offline-first utilities, multi-agent AI orchestration,</text>
-    <text x="636" y="149" fill="{t['text_sub']}" font-size="13.5">and interactive strategic tools under active prototyping.</text>
+    swatches = [C["white"], C["lavender"], C["periwinkle"], C["sky"], C["mint"], C["amber"], C["rose"], C["crimson"]]
+    swatch_svg = "\n  ".join(
+        f'<rect x="{42 + idx * 32}" y="776" width="24" height="11" rx="1.5" fill="{col}"/>'
+        for idx, col in enumerate(swatches)
+    )
 
-    <!-- Signal Node List (left of radar) -->
-    <g>
-      <circle cx="646" cy="184" r="4" fill="{t['emerald_led']}" class="node-pulse-1"/>
-      <text x="660" y="188" fill="{t['text']}" font-size="12.5" font-weight="600">Local-First Utility Architecture</text>
+    body = f"""  <rect width="480" height="820" rx="10" fill="url(#neom-bg)"/>
+  <rect width="480" height="820" rx="10" fill="url(#neom-nebula-l)"/>
+  <rect width="480" height="820" rx="10" fill="url(#neom-dots)"/>
 
-      <circle cx="646" cy="214" r="4" fill="{t['gold']}" class="node-pulse-2"/>
-      <text x="660" y="218" fill="{t['text']}" font-size="12.5" font-weight="600">Multi-Agent AI Orchestration</text>
+  {status_card_svg(24, 22, 432, 368, "neom")}
 
-      <circle cx="646" cy="244" r="4" fill="{t['sage_soft'] if not is_dark else '#6EC6A8'}" class="node-pulse-3"/>
-      <text x="660" y="248" fill="{t['text']}" font-size="12.5" font-weight="600">Interactive Strategic Tooling</text>
-    </g>
+  {rpg_box(24, 410, 432, 390, fill=C['void'], border=C['white'], outer_w=2.4, inset=5, corners=True)}
+  <text x="42" y="444" fill="{C['sky']}" font-size="13" font-weight="700">▸ reza@widyatamax ~ status</text>
+  <line x1="40" y1="458" x2="440" y2="458" stroke="{C['dim']}" stroke-width="1.1" stroke-dasharray="4 4"/>
+  {"".join(rows_svg)}
+  {swatch_svg}"""
 
-    <!-- Live Rotating Radar Scope on Far Right -->
-    <g>
-      <circle cx="1054" cy="198" r="64" fill="{t['card_inner']}" stroke="{t['border']}" stroke-width="1.2"/>
-      <circle cx="1054" cy="198" r="44" fill="none" stroke="{t['border']}" stroke-width="1" stroke-dasharray="3 4"/>
-      <circle cx="1054" cy="198" r="22" fill="none" stroke="{t['border']}" stroke-width="1"/>
-      <line x1="990" y1="198" x2="1118" y2="198" stroke="{t['border']}" stroke-width="0.9"/>
-      <line x1="1054" y1="134" x2="1054" y2="262" stroke="{t['border']}" stroke-width="0.9"/>
-      <g class="radar-rot" style="transform-origin: 1054px 198px;">
-        <path d="M 1054 198 L 1054 134 A 64 64 0 0 1 1106 160 Z" fill="{t['emerald_led']}" opacity="0.22"/>
-        <line x1="1054" y1="198" x2="1054" y2="134" stroke="{t['emerald_led']}" stroke-width="1.8"/>
-      </g>
-      <circle cx="1082" cy="176" r="3.5" fill="{t['gold']}" class="node-pulse-1"/>
-      <circle cx="1028" cy="218" r="3.2" fill="{t['emerald_led']}" class="node-pulse-2"/>
-      <circle cx="1076" cy="226" r="2.8" fill="{t['gold_soft']}" class="node-pulse-3"/>
-      <circle cx="1054" cy="198" r="3.5" fill="{t['text']}"/>
-    </g>
+    return svg_wrap(480, 820, "Mobile full-motion status window for Reza Widya Utama", defs, styles, body)
 
-    <line x1="636" y1="276" x2="1148" y2="276" stroke="{t['border']}" stroke-width="1"/>
-    <text x="636" y="298" fill="{t['muted']}" font-size="10.5" class="mono">SIGNAL: ACTIVE  -  DETAILS SEALED UNTIL PUBLIC RELEASE</text>
+
+# =====================================================================
+# 6. FULL-MOTION HIROYKI-STYLE PROJECT & R&D VAULT CARDS (388x236 each)
+# =====================================================================
+def build_project_openformu() -> str:
+    defs = common_bg_defs("pof")
+    styles = """    .led { animation: ld 1.6s ease-in-out infinite; }
+    .cv { stroke-dasharray: 340; animation: cv 3.8s ease-in-out infinite; }
+    .swp { animation: sw 4.2s ease-in-out infinite; }
+    .ar { animation: arb 1.2s ease-in-out infinite; }
+    @keyframes ld { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
+    @keyframes cv { 0% { stroke-dashoffset: 340; } 48%, 82% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -340; } }
+    @keyframes sw { 0% { transform: translateX(-140px); opacity: 0; } 20% { opacity: 0.8; } 80% { opacity: 0.8; } 100% { transform: translateX(420px); opacity: 0; } }
+    @keyframes arb { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(3px); } }"""
+
+    body = f"""  <clipPath id="pof-c"><rect width="388" height="236" rx="8"/></clipPath>
+  <g clip-path="url(#pof-c)">
+    <rect width="388" height="236" fill="url(#pof-bg)"/>
+    <rect width="388" height="236" fill="url(#pof-dots)"/>
+    {rpg_box(6, 6, 376, 224, fill=C['void'], border=C['white'], outer_w=2.1, inset=4.5, corners=True, corner_col=C['mint'])}
+    <rect x="6" y="6" width="130" height="2.8" fill="url(#pof-shimmer)" class="swp"/>
+
+    <rect x="24" y="24" width="154" height="21" rx="2" fill="{C['deep']}" stroke="{C['mint']}" stroke-width="1"/>
+    <circle cx="36" cy="34.5" r="3.2" fill="{C['mint']}" class="led"/>
+    <text x="46" y="38.2" fill="{C['mint']}" font-size="9.5" font-weight="700">PUBLIC · LIVE v1.4.2</text>
+    <text x="362" y="38" text-anchor="end" fill="{C['muted']}" font-size="9.5">MS STORE</text>
+
+    <text x="24" y="78" fill="{C['white']}" font-size="22" font-weight="800" class="sans">OpenFormu</text>
+    <text x="24" y="100" fill="{C['muted']}" font-size="11.5">Offline-first livestock ration optimizer</text>
+    <text x="24" y="116" fill="{C['muted']}" font-size="11.5">with HiGHS WASM &amp; 350+ local feeds.</text>
+
+    <!-- Live Animated Convergence Curve + Travelling Solver Node + Mini Bars -->
+    <rect x="24" y="128" width="340" height="58" rx="2" fill="{C['deep']}" stroke="{C['dim']}" stroke-width="1"/>
+    <text x="36" y="143" fill="{C['sky']}" font-size="9.2" font-weight="700">▸ HIGHS WASM LP SOLVER (1e-6)</text>
+    <path d="M 36 168 C 95 166 150 154 215 151 C 275 148 315 145 352 144" fill="none" stroke="{C['dim']}" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <path d="M 36 168 C 95 166 150 154 215 151 C 275 148 315 145 352 144" fill="none" stroke="{C['mint']}" stroke-width="2.2" stroke-linecap="round" class="cv"/>
+    <circle r="3.4" fill="{C['amber']}">
+      <animateMotion dur="3.8s" repeatCount="indefinite" path="M 36 168 C 95 166 150 154 215 151 C 275 148 315 145 352 144"/>
+    </circle>
+    <!-- Live mini ration balance bars -->
+    <rect x="36" y="176" width="90" height="4" rx="1" fill="{C['mint']}">
+      <animate attributeName="width" values="72;108;86;72" dur="3.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="152" y="176" width="84" height="4" rx="1" fill="{C['sky']}">
+      <animate attributeName="width" values="92;64;98;92" dur="3.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="266" y="176" width="76" height="4" rx="1" fill="{C['lavender']}">
+      <animate attributeName="width" values="60;86;70;60" dur="3.4s" repeatCount="indefinite"/>
+    </rect>
+
+    <text x="24" y="210" fill="{C['lavender']}" font-size="10.2" font-weight="700">Tauri v2 · Capacitor 8 · PWA</text>
+    <text x="360" y="210" text-anchor="end" fill="{C['mint']}" font-size="10.5" font-weight="700" class="ar">OPEN -&gt;</text>
   </g>"""
 
-    return svg_wrap(1200, 340, "Classified Research and Development Leaks Vault", defs, styles, body)
+    return svg_wrap(388, 236, "OpenFormu Live Animated Project Card", defs, styles, body)
+
+
+def build_project_signal01() -> str:
+    defs = common_bg_defs("ps1")
+    styles = """    .br { animation: br 1.4s steps(2, start) infinite; }
+    .ps { animation: ps 2.4s ease-in-out infinite; }
+    .scn { animation: sc 3.6s linear infinite; }
+    .glt { animation: gl 2.8s steps(3, end) infinite; }
+    @keyframes br { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.25; } }
+    @keyframes ps { 0% { transform: translateX(-60px); } 100% { transform: translateX(350px); } }
+    @keyframes sc { 0% { transform: translateY(-20px); } 100% { transform: translateY(240px); } }
+    @keyframes gl { 0%, 88%, 100% { transform: translateX(0px); } 92% { transform: translateX(2.5px); } 96% { transform: translateX(-2px); } }"""
+
+    bars = [10, 24, 34, 16, 38, 26, 14, 32, 22, 14, 30, 38, 20, 12, 28, 18]
+    b_svgs = []
+    for idx, bh in enumerate(bars):
+        bx = 34 + idx * 20
+        mh = max(6, bh // 3)
+        dur = f"{0.75 + (idx % 5) * 0.16:.2f}s"
+        col = C["sky"] if idx % 2 == 0 else C["lavender"]
+        b_svgs.append(
+            f'    <rect x="{bx}" y="{157 - bh/2:.1f}" width="6" height="{bh}" rx="1.5" fill="{col}" opacity="0.92">\n'
+            f'      <animate attributeName="height" values="{mh};{bh};{mh}" dur="{dur}" repeatCount="indefinite"/>\n'
+            f'      <animate attributeName="y" values="{157 - mh/2:.1f};{157 - bh/2:.1f};{157 - mh/2:.1f}" dur="{dur}" repeatCount="indefinite"/>\n'
+            f"    </rect>"
+        )
+
+    body = f"""  <clipPath id="ps1-c"><rect width="388" height="236" rx="8"/></clipPath>
+  <g clip-path="url(#ps1-c)">
+    <rect width="388" height="236" fill="url(#ps1-bg)"/>
+    <rect width="388" height="236" fill="url(#ps1-dots)"/>
+    {rpg_box(6, 6, 376, 224, fill=C['void'], border=C['white'], outer_w=2.1, inset=4.5, corners=True, corner_col=C['crimson'])}
+    <rect x="12" y="0" width="364" height="20" fill="url(#ps1-vscan)" class="scn"/>
+
+    <rect x="24" y="24" width="196" height="21" rx="2" fill="{C['deep']}" stroke="{C['crimson']}" stroke-width="1"/>
+    <circle cx="36" cy="34.5" r="3.2" fill="{C['crimson']}" class="br"/>
+    <text x="46" y="38.2" fill="{C['crimson']}" font-size="9.5" font-weight="700">[SIGNAL_01 // REDACTED]</text>
+    <text x="362" y="38" text-anchor="end" fill="{C['muted']}" font-size="9.5">LOCKED</text>
+
+    <text x="24" y="78" fill="{C['white']}" font-size="20" font-weight="800" class="sans">Project</text>
+    <g class="glt">
+      <rect x="104" y="61" width="118" height="22" rx="2" fill="{C['white']}" class="br"/>
+      <text x="163" y="75.5" text-anchor="middle" fill="{C['void']}" font-size="10.2" font-weight="800">[REDACTED]</text>
+    </g>
+
+    <text x="24" y="100" fill="{C['muted']}" font-size="11.5">Low-level Rust audio DSP &amp; 100% offline</text>
+    <text x="24" y="116" fill="{C['muted']}" font-size="11.5">musician toolkit (Windows &amp; Android).</text>
+
+    <!-- Live 16-Bar Rust Audio DSP Equalizer + Dual Vibrating Electric Guitar Strings -->
+    <rect x="24" y="128" width="340" height="58" rx="2" fill="{C['deep']}" stroke="{C['dim']}" stroke-width="1"/>
+    {"".join(b_svgs)}
+    <path d="M 30 153 Q 194 153 358 153" fill="none" stroke="{C['white']}" stroke-width="1.3" opacity="0.85">
+      <animate attributeName="d" values="M 30 153 Q 194 142 358 153;M 30 153 Q 194 164 358 153;M 30 153 Q 194 142 358 153" dur="1.15s" repeatCount="indefinite"/>
+    </path>
+    <path d="M 30 161 Q 194 161 358 161" fill="none" stroke="{C['rose']}" stroke-width="1.1" opacity="0.72">
+      <animate attributeName="d" values="M 30 161 Q 194 171 358 161;M 30 161 Q 194 151 358 161;M 30 161 Q 194 171 358 161" dur="1.45s" repeatCount="indefinite"/>
+    </path>
+
+    <!-- Encrypted progress bar -->
+    <clipPath id="ps1-p"><rect x="24" y="196" width="340" height="8" rx="1"/></clipPath>
+    <rect x="24" y="196" width="340" height="8" rx="1" fill="{C['deep']}" stroke="{C['dim']}" stroke-width="1"/>
+    <g clip-path="url(#ps1-p)">
+      <rect x="24" y="196" width="230" height="8" fill="{C['lavender']}" opacity="0.7"/>
+      <rect x="24" y="196" width="70" height="8" fill="{C['sky']}" class="ps"/>
+    </g>
+    <text x="24" y="219" fill="{C['muted']}" font-size="9.2">RUST REAL-TIME DSP · RELEASE UNANNOUNCED</text>
+  </g>"""
+
+    return svg_wrap(388, 236, "SIGNAL_01 REDACTED - Animated Rust Audio DSP Leak Card", defs, styles, body)
+
+
+def build_project_signal02() -> str:
+    defs = common_bg_defs("ps2")
+    styles = """    .rad { animation: rd 4.2s linear infinite; transform-origin: 318px 158px; }
+    .np1 { animation: np 1.8s ease-in-out infinite; }
+    .np2 { animation: np 1.8s ease-in-out infinite 0.6s; }
+    .np3 { animation: np 1.8s ease-in-out infinite 1.2s; }
+    .scn { animation: sc 4.0s linear infinite; }
+    @keyframes rd { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes np { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    @keyframes sc { 0% { transform: translateY(-20px); } 100% { transform: translateY(240px); } }"""
+
+    body = f"""  <clipPath id="ps2-c"><rect width="388" height="236" rx="8"/></clipPath>
+  <g clip-path="url(#ps2-c)">
+    <rect width="388" height="236" fill="url(#ps2-bg)"/>
+    <rect width="388" height="236" fill="url(#ps2-dots)"/>
+    {rpg_box(6, 6, 376, 224, fill=C['void'], border=C['white'], outer_w=2.1, inset=4.5, corners=True, corner_col=C['sky'])}
+    <rect x="12" y="0" width="364" height="20" fill="url(#ps2-vscan)" class="scn"/>
+
+    <rect x="24" y="24" width="204" height="21" rx="2" fill="{C['deep']}" stroke="{C['sky']}" stroke-width="1"/>
+    <circle cx="36" cy="34.5" r="3.2" fill="{C['mint']}" class="np1"/>
+    <text x="46" y="38.2" fill="{C['sky']}" font-size="9.5" font-weight="700">[SIGNAL_02 // IN THE LAB]</text>
+    <text x="362" y="38" text-anchor="end" fill="{C['amber']}" font-size="9.5">WIP</text>
+
+    <text x="24" y="78" fill="{C['white']}" font-size="20" font-weight="800" class="sans">Lab Prototypes</text>
+    <text x="24" y="100" fill="{C['muted']}" font-size="11.5">Offline utilities, multi-agent AI</text>
+    <text x="24" y="116" fill="{C['muted']}" font-size="11.5">orchestration &amp; strategic tools.</text>
+
+    <circle cx="31" cy="142" r="3.2" fill="{C['mint']}" class="np1"/>
+    <text x="42" y="145.5" fill="{C['white']}" font-size="11">Local-first utility engines</text>
+    <circle cx="31" cy="164" r="3.2" fill="{C['lavender']}" class="np2"/>
+    <text x="42" y="167.5" fill="{C['white']}" font-size="11">Multi-agent orchestration</text>
+    <circle cx="31" cy="186" r="3.2" fill="{C['sky']}" class="np3"/>
+    <text x="42" y="189.5" fill="{C['white']}" font-size="11">Interactive strategic tools</text>
+
+    <!-- Live Rotating Radar with Expanding Target Ping Ripples -->
+    <circle cx="318" cy="158" r="38" fill="{C['deep']}" stroke="{C['dim']}" stroke-width="1.2"/>
+    <circle cx="318" cy="158" r="24" fill="none" stroke="{C['dim']}" stroke-width="0.9" stroke-dasharray="2 3"/>
+    <circle cx="318" cy="158" r="10" fill="none" stroke="{C['mint']}" stroke-width="0.9">
+      <animate attributeName="r" values="6;36" dur="2.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.7;0" dur="2.6s" repeatCount="indefinite"/>
+    </circle>
+    <line x1="280" y1="158" x2="356" y2="158" stroke="{C['dim']}" stroke-width="0.8"/>
+    <line x1="318" y1="120" x2="318" y2="196" stroke="{C['dim']}" stroke-width="0.8"/>
+    <g class="rad">
+      <path d="M 318 158 L 318 120 A 38 38 0 0 1 350 138 Z" fill="{C['mint']}" opacity="0.3"/>
+      <line x1="318" y1="158" x2="318" y2="120" stroke="{C['mint']}" stroke-width="1.8"/>
+    </g>
+    <circle cx="336" cy="144" r="3.0" fill="{C['amber']}" class="np1"/>
+    <circle cx="303" cy="172" r="2.8" fill="{C['sky']}" class="np2"/>
+    <circle cx="334" cy="174" r="2.5" fill="{C['rose']}" class="np3"/>
+    <circle cx="318" cy="158" r="2.6" fill="{C['white']}"/>
+
+    <text x="24" y="214" fill="{C['amber']}" font-size="9.2" font-weight="700">[CLASSIFIED / WORK IN PROGRESS]</text>
+  </g>"""
+
+    return svg_wrap(388, 236, "SIGNAL_02 IN THE LAB - Animated Radar Prototype Card", defs, styles, body)
 
 
 # =====================================================================
-# 7. UNIFIED ANIMATED TECH STACK & CREATIVE DOCK (1200x366)
+# 7. FULL-MOTION JOURNEY TIMELINE (Travelling Energy Comet + Expanding Ripples)
 # =====================================================================
-def build_stack_dock(theme_name: str) -> str:
-    t = THEMES[theme_name]
-    is_dark = theme_name == "dark"
-    uid = f"dock-{theme_name}"
-    defs = surface_defs(uid, t, is_dark)
+JOURNEY = [
+    ("2026 · Q2", "Entered GitHub", "Started @WidyatamaX & explored", "offline-first cross-platform dev.", C["sky"]),
+    ("2026 · NOV", "Shipped OpenFormu", "Built HiGHS WASM feed engine", "for Web, Desktop & Android.", C["mint"]),
+    ("2026 · DEC", "Microsoft Store", "Published under Widyatama +", "expanded to Rust & 3D motion.", C["amber"]),
+    ("NEXT", "In The Lab", "Rust audio DSP, multi-agent AI", "workflows & open-source craft.", C["rose"]),
+]
 
-    styles = """    .fl-1 { animation: floatS 4.4s ease-in-out infinite; }
-    .fl-2 { animation: floatS 4.4s ease-in-out infinite 0.55s; }
-    .fl-3 { animation: floatS 4.4s ease-in-out infinite 1.10s; }
-    .fl-4 { animation: floatS 4.4s ease-in-out infinite 1.65s; }
-    .fl-5 { animation: floatS 4.4s ease-in-out infinite 2.20s; }
-    .fl-6 { animation: floatS 4.4s ease-in-out infinite 2.75s; }
-    .dot-b { animation: db 2.6s ease-in-out infinite; }
-    @keyframes floatS { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
-    @keyframes db { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }"""
 
-    # 3 Editorial Columns: Engineering Core | AI & Multi-Agent | Creative Motion & 3D
-    columns = [
-        (
-            "ENGINEERING CORE",
-            "Cross-Platform & Systems",
-            t["emerald_led"],
-            [
-                ("Rust", "Native Core & DSP"),
-                ("TypeScript", "Strict App Logic"),
-                ("Tauri v2", "Desktop Runtime"),
-                ("Capacitor 8", "Android Bridge"),
-                ("WebAssembly", "HiGHS LP Solver"),
-                ("Python", "Tooling & Data"),
-            ],
-        ),
-        (
-            "AI & MULTI-AGENT",
-            "Workflows & Automation",
-            t["gold"],
-            [
-                ("Google Gemini", "Multimodal Reasoning"),
-                ("Antigravity", "Agentic Engineering"),
-                ("OpenCode", "Terminal Coding CLI"),
-                ("Hermes", "Autonomous Tasks"),
-                ("MCP Servers", "Tool Orchestration"),
-                ("Offline-First", "IndexedDB & PWA"),
-            ],
-        ),
-        (
-            "CREATIVE & 3D",
-            "Motion Design & Visuals",
-            t["sage_soft"] if not is_dark else "#7BD8B3",
-            [
-                ("After Effects", "Motion Graphics"),
-                ("Premiere Pro", "Editorial Cut & Grade"),
-                ("Blender", "3D Modeling & Render"),
-                ("Motion SVG", "Vector Choreography"),
-                ("React & Vite", "Interactive UI"),
-                ("Tailwind CSS", "Design Systems"),
-            ],
-        ),
+def build_timeline_desktop() -> str:
+    defs = common_bg_defs("tl")
+    styles = """    .flow { animation: fl 6s linear infinite; }
+    .sp { animation: sp 12s linear infinite; }
+    @keyframes fl { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -110; } }
+    @keyframes sp { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }"""
+
+    cards = []
+    xs = [36, 326, 616, 906]
+    cw = 258
+    line_y = 66
+
+    for idx, (date, title, l1, l2, col) in enumerate(JOURNEY):
+        x = xs[idx]
+        cx = x + cw / 2
+        delay = f"{idx * 0.7:.1f}s"
+        cards.append(f"""  <g>
+    <circle cx="{cx:.1f}" cy="{line_y}" r="12" fill="none" stroke="{col}" stroke-width="1.4">
+      <animate attributeName="r" values="12;24" dur="2.8s" begin="{delay}" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.75;0" dur="2.8s" begin="{delay}" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="{cx:.1f}" cy="{line_y}" r="12" fill="{C['void']}" stroke="{col}" stroke-width="2.2"/>
+    <g class="sp" style="transform-origin: {cx:.1f}px {line_y}px;">{star4(cx, line_y, 5.5, col, 1.0)}</g>
+    <line x1="{cx:.1f}" y1="{line_y + 12}" x2="{cx:.1f}" y2="108" stroke="{col}" stroke-width="1.5" stroke-dasharray="3 3" class="flow"/>
+    {rpg_box(x, 108, cw, 160, fill=C['void'], border=C['white'], outer_w=2.1, inset=4.5)}
+    <rect x="{x + 14}" y="122" width="106" height="22" rx="2" fill="{C['card']}" stroke="{col}" stroke-width="1.2"/>
+    <text x="{x + 67}" y="137" text-anchor="middle" fill="{col}" font-size="11" font-weight="700">{esc(date)}</text>
+    <text x="{x + 16}" y="174" fill="{C['white']}" font-size="16" font-weight="800" class="sans">{esc(title)}</text>
+    <text x="{x + 16}" y="204" fill="{C['muted']}" font-size="12">{esc(l1)}</text>
+    <text x="{x + 16}" y="224" fill="{C['muted']}" font-size="12">{esc(l2)}</text>
+    <rect x="{x + 14}" y="251" width="{cw - 28}" height="2.6" fill="{col}">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="2.8s" begin="{delay}" repeatCount="indefinite"/>
+    </rect>
+  </g>""")
+
+    body = f"""  <rect width="1200" height="296" rx="10" fill="url(#tl-bg)"/>
+  <rect width="1200" height="296" rx="10" fill="url(#tl-nebula-l)"/>
+  <rect width="1200" height="296" rx="10" fill="url(#tl-dots)"/>
+  <rect width="1200" height="296" rx="10" fill="url(#tl-scan)"/>
+  <line x1="165" y1="{line_y}" x2="1035" y2="{line_y}" stroke="{C['lavender']}" stroke-width="2.2" stroke-dasharray="6 5" opacity="0.72" class="flow"/>
+  <!-- Glowing Energy Orb Travelling Across All 4 Chapters -->
+  <circle cx="165" cy="{line_y}" r="4.5" fill="{C['white']}">
+    <animate attributeName="cx" values="165;1035" dur="4.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" dur="4.2s" repeatCount="indefinite"/>
+  </circle>
+  <text x="36" y="34" fill="{C['muted']}" font-size="11.5" letter-spacing="1.8">▸ MEMORY LOG // CHAPTER CHECKPOINTS</text>
+  {"".join(cards)}"""
+
+    return svg_wrap(1200, 296, "Full-motion Journey timeline for Reza Widya Utama", defs, styles, body)
+
+
+def build_timeline_mobile() -> str:
+    defs = common_bg_defs("tlm")
+    styles = """    .flow { animation: fl 6s linear infinite; }
+    @keyframes fl { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }"""
+
+    cards = []
+    lx = 46
+    for idx, (date, title, l1, l2, col) in enumerate(JOURNEY):
+        y = 58 + idx * 134
+        cy = y + 56
+        delay = f"{idx * 0.7:.1f}s"
+        cards.append(f"""  <g>
+    <circle cx="{lx}" cy="{cy}" r="11" fill="none" stroke="{col}" stroke-width="1.3">
+      <animate attributeName="r" values="11;21" dur="2.6s" begin="{delay}" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.75;0" dur="2.6s" begin="{delay}" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="{lx}" cy="{cy}" r="11" fill="{C['void']}" stroke="{col}" stroke-width="2"/>
+    {star4(lx, cy, 4.8, col, 1.0)}
+    <line x1="{lx + 11}" y1="{cy}" x2="78" y2="{cy}" stroke="{col}" stroke-width="1.4" stroke-dasharray="3 3"/>
+    {rpg_box(78, y, 378, 114, fill=C['void'], border=C['white'], outer_w=2.0, inset=4)}
+    <text x="96" y="{y + 28}" fill="{col}" font-size="11.5" font-weight="700">[{esc(date)}]</text>
+    <text x="96" y="{y + 52}" fill="{C['white']}" font-size="15.5" font-weight="800" class="sans">{esc(title)}</text>
+    <text x="96" y="{y + 76}" fill="{C['muted']}" font-size="12">{esc(l1)}</text>
+    <text x="96" y="{y + 95}" fill="{C['muted']}" font-size="12">{esc(l2)}</text>
+  </g>""")
+
+    body = f"""  <rect width="480" height="608" rx="10" fill="url(#tlm-bg)"/>
+  <rect width="480" height="608" rx="10" fill="url(#tlm-dots)"/>
+  <text x="26" y="34" fill="{C['muted']}" font-size="11" letter-spacing="1.6">▸ MEMORY LOG // CHECKPOINTS</text>
+  <line x1="{lx}" y1="114" x2="{lx}" y2="516" stroke="{C['lavender']}" stroke-width="2" stroke-dasharray="5 5" opacity="0.7" class="flow"/>
+  <circle cx="{lx}" cy="114" r="4" fill="{C['white']}">
+    <animate attributeName="cy" values="114;516" dur="4.0s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" dur="4.0s" repeatCount="indefinite"/>
+  </circle>
+  {"".join(cards)}"""
+
+    return svg_wrap(480, 608, "Mobile full-motion journey timeline", defs, styles, body)
+
+
+# =====================================================================
+# 8. TECH MARQUEE & FULL-MOTION 2x2 STACK INVENTORY
+# =====================================================================
+MARQUEE_ITEMS = [
+    ("Rust", C["crimson"]),
+    ("TypeScript", C["sky"]),
+    ("Tauri v2", C["amber"]),
+    ("Capacitor 8", C["mint"]),
+    ("React 19", C["sky"]),
+    ("Vite", C["lavender"]),
+    ("Tailwind CSS", C["sky"]),
+    ("WebAssembly", C["rose"]),
+    ("Python", C["amber"]),
+    ("After Effects", C["lavender"]),
+    ("Premiere Pro", C["rose"]),
+    ("Blender 3D", C["amber"]),
+    ("Google Gemini", C["sky"]),
+    ("Antigravity", C["lavender"]),
+    ("OpenCode", C["mint"]),
+    ("Hermes", C["rose"]),
+]
+
+
+def build_marquee(mobile: bool = False) -> str:
+    w = 480 if mobile else 1200
+    h = 68 if mobile else 76
+    ph = 30 if mobile else 32
+    py = (h - ph) / 2
+    gap = 12.0
+
+    cursor = 0.0
+    one_track = []
+    for label, col in MARQUEE_ITEMS:
+        p_svg, pw = pill(cursor, py, label, col, height=ph, font_size=12.5)
+        one_track.append(p_svg)
+        cursor += pw + gap
+    track_w = cursor
+
+    track_html = "\n".join(one_track)
+    dur = 26 if not mobile else 22
+
+    defs = f"""    <linearGradient id="mq-fade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="black"/>
+      <stop offset="8%" stop-color="white"/>
+      <stop offset="92%" stop-color="white"/>
+      <stop offset="100%" stop-color="black"/>
+    </linearGradient>
+    <mask id="mq-mask">
+      <rect width="{w}" height="{h}" fill="url(#mq-fade)"/>
+    </mask>"""
+
+    styles = f"""    .track {{ animation: scroll {dur}s linear infinite; }}
+    .bg-dots {{ animation: bgd 18s linear infinite; }}
+    @keyframes scroll {{ 0% {{ transform: translateX(0px); }} 100% {{ transform: translateX(-{track_w:.1f}px); }} }}
+    @keyframes bgd {{ 0% {{ transform: translateX(-160px); }} 100% {{ transform: translateX(0px); }} }}"""
+
+    # Subtle counter-scrolling background star dots inside marquee
+    dots_row = "".join(f'<circle cx="{dx}" cy="{12 if (dx // 40) % 2 == 0 else h - 12}" r="1.4" fill="{C["lavender"]}" opacity="0.45"/>' for dx in range(20, w + 200, 40))
+
+    body = f"""  {rpg_box(2, 2, w - 4, h - 4, fill=C['void'], border=C['white'], outer_w=2.0, inset=4, radius=4)}
+  <g mask="url(#mq-mask)">
+    <g class="bg-dots">{dots_row}</g>
+    <g class="track">
+      <g>{track_html}</g>
+      <g transform="translate({track_w:.1f}, 0)">{track_html}</g>
+    </g>
+  </g>"""
+
+    return svg_wrap(w, h, "Full-motion tech stack and creative tools marquee", defs, styles, body)
+
+
+STACK_CATEGORIES = [
+    ("LANGUAGES & CORE", C["lavender"], ["Rust", "TypeScript", "JavaScript", "Python", "Java", "WebAssembly"]),
+    ("CROSS-PLATFORM & UI", C["mint"], ["Tauri v2", "Capacitor 8", "React 19", "Vite", "Tailwind CSS", "PWA", "IndexedDB"]),
+    ("CREATIVE MOTION & 3D", C["rose"], ["After Effects", "Premiere Pro", "Blender", "Motion SVG", "UI/UX Design"]),
+    ("TOOLING & QA", C["sky"], ["Vitest", "Testing Library", "ESLint", "Prettier", "GitHub Actions", "Git"]),
+]
+
+
+def render_pill_flow(x0: float, y0: float, max_w: float, items: list[str], accent: str) -> str:
+    out = []
+    cx = x0
+    cy = y0
+    for idx, item in enumerate(items):
+        est_w = max(68.0, len(item) * (12.5 * 0.63) + 34.0)
+        if cx > x0 and (cx - x0 + est_w) > max_w:
+            cx = x0
+            cy += 38.0
+        p_svg, pw = pill(cx, cy, item, accent, height=28, font_size=12.5, cls=f"fl-{(idx % 4) + 1}", pulse_dot=True)
+        out.append(p_svg)
+        cx += pw + 10.0
+    return "\n".join(out)
+
+
+def build_stack_desktop() -> str:
+    defs = common_bg_defs("stk")
+    styles = """    .fl-1 { animation: flt 3.2s ease-in-out infinite; }
+    .fl-2 { animation: flt 3.2s ease-in-out infinite 0.45s; }
+    .fl-3 { animation: flt 3.2s ease-in-out infinite 0.90s; }
+    .fl-4 { animation: flt 3.2s ease-in-out infinite 1.35s; }
+    .pdot { animation: pd 2.2s ease-in-out infinite; }
+    .dash { animation: df 8s linear infinite; }
+    @keyframes flt { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
+    @keyframes pd { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes df { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -70; } }"""
+
+    positions = [(26, 24), (612, 24), (26, 204), (612, 204)]
+    cw, ch = 562, 162
+
+    cards = []
+    for idx, ((title, col, items), (x, y)) in enumerate(zip(STACK_CATEGORIES, positions)):
+        pills_svg = render_pill_flow(x + 22, y + 66, cw - 44, items, col)
+        delay = f"{idx * 0.8:.1f}s"
+        cards.append(f"""  <g>
+    {rpg_box(x, y, cw, ch, fill=C['void'], border=C['white'], outer_w=2.2, inset=4.5)}
+    <text x="{x + 22}" y="{y + 38}" fill="{col}" font-size="14" font-weight="800" letter-spacing="1.6">▸ {esc(title)}</text>
+    <text x="{x + cw - 22}" y="{y + 38}" text-anchor="end" fill="{C['muted']}" font-size="11">{len(items)} ITEMS</text>
+    <line x1="{x + 20}" y1="{y + 50}" x2="{x + cw - 20}" y2="{y + 50}" stroke="{C['dim']}" stroke-width="1" stroke-dasharray="3 4" class="dash"/>
+    <circle cx="{x + 20}" cy="{y + 50}" r="2.6" fill="{col}">
+      <animate attributeName="cx" values="{x + 20};{x + cw - 20}" dur="3.6s" begin="{delay}" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;0" dur="3.6s" begin="{delay}" repeatCount="indefinite"/>
+    </circle>
+    {pills_svg}
+  </g>""")
+
+    body = f"""  <rect width="1200" height="390" rx="10" fill="url(#stk-bg)"/>
+  <rect width="1200" height="390" rx="10" fill="url(#stk-nebula-l)"/>
+  <rect width="1200" height="390" rx="10" fill="url(#stk-nebula-r)"/>
+  <rect width="1200" height="390" rx="10" fill="url(#stk-dots)"/>
+  <rect width="1200" height="390" rx="10" fill="url(#stk-scan)"/>
+  {"".join(cards)}"""
+
+    return svg_wrap(1200, 390, "Full-motion tech stack and creative inventory", defs, styles, body)
+
+
+def build_stack_mobile() -> str:
+    defs = common_bg_defs("stkm")
+    styles = """    .fl-1 { animation: flt 3.2s ease-in-out infinite; }
+    .fl-2 { animation: flt 3.2s ease-in-out infinite 0.45s; }
+    .fl-3 { animation: flt 3.2s ease-in-out infinite 0.90s; }
+    .fl-4 { animation: flt 3.2s ease-in-out infinite 1.35s; }
+    .pdot { animation: pd 2.2s ease-in-out infinite; }
+    @keyframes flt { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2.8px); } }
+    @keyframes pd { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }"""
+
+    cw = 432
+    cards = []
+    cy = 20
+    for title, col, items in STACK_CATEGORIES:
+        rx, rows = 0.0, 1
+        for it in items:
+            ew = max(68.0, len(it) * (12.5 * 0.63) + 34.0)
+            if rx > 0 and rx + ew > cw - 40:
+                rx = 0.0
+                rows += 1
+            rx += ew + 10.0
+        ch = 74 + rows * 38
+        pills_svg = render_pill_flow(44, cy + 62, cw - 40, items, col)
+        cards.append(f"""  <g>
+    {rpg_box(24, cy, cw, ch, fill=C['void'], border=C['white'], outer_w=2.1, inset=4.5)}
+    <text x="44" y="{cy + 35}" fill="{col}" font-size="13.5" font-weight="800" letter-spacing="1.4">▸ {esc(title)}</text>
+    <line x1="42" y1="{cy + 47}" x2="{24 + cw - 18}" y2="{cy + 47}" stroke="{C['dim']}" stroke-width="1" stroke-dasharray="3 4"/>
+    {pills_svg}
+  </g>""")
+        cy += ch + 16
+
+    total_h = cy + 6
+    body = f"""  <rect width="480" height="{total_h}" rx="10" fill="url(#stkm-bg)"/>
+  <rect width="480" height="{total_h}" rx="10" fill="url(#stkm-dots)"/>
+  {"".join(cards)}"""
+
+    return svg_wrap(480, total_h, "Mobile full-motion tech stack inventory", defs, styles, body)
+
+
+# =====================================================================
+# 9. FULL-MOTION AI TOOLBOX ORBIT (3 Orbital Rings + Live Data Packet Pulses)
+# =====================================================================
+def orbit_emblem_svg(cx: float, cy: float, compact: bool = False) -> str:
+    dx_side = 128 if compact else 148
+    dy_vert = 108 if compact else 118
+    r_outer = 108 if compact else 120
+    r_mid = 76 if compact else 82
+    r_inner = 56 if compact else 60
+
+    nodes = [
+        (0, -dy_vert, "Gemini", C["sky"]),
+        (dx_side, 0, "Antigravity", C["lavender"]),
+        (0, dy_vert, "OpenCode", C["mint"]),
+        (-dx_side, 0, "Hermes", C["rose"]),
     ]
 
-    col_w = 368
-    gap = 20
-    x0 = 28
-    cols_svg = []
-    for c_idx, (title, sub, acc, items) in enumerate(columns):
-        cx = x0 + c_idx * (col_w + gap)
-        pills_svg = []
-        for i_idx, (name, role) in enumerate(items):
-            row = i_idx // 2
-            col = i_idx % 2
-            px = cx + 18 + col * 170
-            py = 104 + row * 74
-            fcls = f"fl-{(i_idx + c_idx) % 6 + 1}"
-            pills_svg.append(
-                f'    <g class="{fcls}">\n'
-                f'      <rect x="{px}" y="{py}" width="160" height="60" rx="10" fill="{t["card_inner"]}" stroke="{t["border"]}" stroke-width="1.1"/>\n'
-                f'      <rect x="{px + 12}" y="{py + 12}" width="3.2" height="36" rx="1.6" fill="{acc}" opacity="0.88"/>\n'
-                f'      <text x="{px + 24}" y="{py + 29}" fill="{t["text"]}" font-size="13" font-weight="700">{esc(name)}</text>\n'
-                f'      <text x="{px + 24}" y="{py + 46}" fill="{t["muted"]}" font-size="10.2" class="mono">{esc(role)}</text>\n'
-                f"    </g>"
-            )
+    rays = f"""    <g stroke="{C['dim']}" stroke-width="1" stroke-dasharray="2 5" opacity="0.45">
+      <line x1="{cx - r_outer - 18}" y1="{cy}" x2="{cx + r_outer + 18}" y2="{cy}"/>
+      <line x1="{cx}" y1="{cy - r_outer - 12}" x2="{cx}" y2="{cy + r_outer + 12}"/>
+      <line x1="{cx - 88}" y1="{cy - 88}" x2="{cx + 88}" y2="{cy + 88}"/>
+      <line x1="{cx + 88}" y1="{cy - 88}" x2="{cx - 88}" y2="{cy + 88}"/>
+    </g>"""
 
-        cols_svg.append(
+    node_svgs = []
+    for idx, (dx, dy, lbl, col) in enumerate(nodes):
+        nx, ny = cx + dx, cy + dy
+        bw = max(92.0, len(lbl) * 8.2 + 32.0)
+        delay = f"{idx * 0.55:.2f}s"
+        # Glowing data packet orb ping-ponging between AI CORE and each agent!
+        node_svgs.append(
             f'  <g>\n'
-            f'    <rect x="{cx}" y="24" width="{col_w}" height="318" rx="14" fill="{t["card"]}" stroke="{t["border"]}" stroke-width="1.2"/>\n'
-            f'    <rect x="{cx + 20}" y="24" width="64" height="2.6" rx="1.3" fill="{acc}"/>\n'
-            f'    <circle cx="{cx + 24}" cy="52" r="4" fill="{acc}" class="dot-b"/>\n'
-            f'    <text x="{cx + 36}" y="56" fill="{t["text"]}" font-size="12.5" font-weight="700" letter-spacing="1.4" class="mono">{esc(title)}</text>\n'
-            f'    <text x="{cx + 20}" y="76" fill="{t["muted"]}" font-size="11.5">{esc(sub)}</text>\n'
-            f'    <line x1="{cx + 18}" y1="88" x2="{cx + col_w - 18}" y2="88" stroke="{t["border"]}" stroke-width="1"/>\n'
-            f'{"".join(pills_svg)}\n'
+            f'    <line x1="{cx}" y1="{cy}" x2="{nx}" y2="{ny}" stroke="{col}" stroke-width="1.3" stroke-dasharray="3 4" opacity="0.6"/>\n'
+            f'    <circle r="3.4" fill="{col}">\n'
+            f'      <animate attributeName="cx" values="{cx};{nx};{cx}" dur="2.6s" begin="{delay}" repeatCount="indefinite"/>\n'
+            f'      <animate attributeName="cy" values="{cy};{ny};{cy}" dur="2.6s" begin="{delay}" repeatCount="indefinite"/>\n'
+            f'      <animate attributeName="opacity" values="0.2;1;0.2" dur="2.6s" begin="{delay}" repeatCount="indefinite"/>\n'
+            f'    </circle>\n'
+            f'    <rect x="{nx - bw/2 - 2:.1f}" y="{ny - 18:.1f}" width="{bw + 4:.1f}" height="36" rx="3" fill="{col}" opacity="0.16"/>\n'
+            f'    <rect x="{nx - bw/2:.1f}" y="{ny - 16:.1f}" width="{bw:.1f}" height="32" rx="2" fill="{C["void"]}" stroke="{C["white"]}" stroke-width="1.6"/>\n'
+            f'    <rect x="{nx - bw/2 + 3:.1f}" y="{ny + 12.5:.1f}" width="{bw - 6:.1f}" height="2.2" fill="{col}"/>\n'
+            f'    <circle cx="{nx - bw/2 + 12:.1f}" cy="{ny - 1:.1f}" r="3.6" fill="{col}">\n'
+            f'      <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" begin="{delay}" repeatCount="indefinite"/>\n'
+            f'    </circle>\n'
+            f'    <text x="{nx + 7:.1f}" y="{ny + 3.5:.1f}" text-anchor="middle" fill="{C["white"]}" font-size="12" font-weight="800">{esc(lbl)}</text>\n'
             f"  </g>"
         )
 
-    body = f"""  <clipPath id="{uid}-c"><rect width="1200" height="366" rx="18"/></clipPath>
-  <g clip-path="url(#{uid}-c)">
-    <rect width="1200" height="366" fill="url(#{uid}-bg)"/>
-    <rect width="1200" height="366" fill="url(#{uid}-grid)"/>
-    <rect width="1200" height="366" fill="url(#{uid}-mesh-a)"/>
-    <rect x="1" y="1" width="1198" height="364" rx="17" fill="none" stroke="{t['border']}" stroke-width="1.4"/>
-    {"".join(cols_svg)}
+    return f"""  <g>
+    <circle cx="{cx}" cy="{cy}" r="{r_outer + 22}" fill="{C['lavender']}" opacity="0.1">
+      <animate attributeName="opacity" values="0.06;0.16;0.06" dur="3.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="{cx}" cy="{cy}" r="{r_mid}" fill="{C['sky']}" opacity="0.09"/>
+    {rays}
+
+    <!-- Ring 1: Outer Clockwise Orbit -->
+    <g class="spin-slow" style="transform-origin: {cx}px {cy}px;">
+      <circle cx="{cx}" cy="{cy}" r="{r_outer}" fill="none" stroke="{C['lavender']}" stroke-width="1.4" stroke-dasharray="7 7" opacity="0.75"/>
+      <circle cx="{cx + r_outer}" cy="{cy}" r="4.2" fill="{C['sky']}"/>
+      <circle cx="{cx - r_outer}" cy="{cy}" r="4.2" fill="{C['rose']}"/>
+      {star4(cx + r_outer * 0.707, cy - r_outer * 0.707, 5.4, C['amber'], 0.96)}
+      {star4(cx - r_outer * 0.707, cy + r_outer * 0.707, 5.0, C['mint'], 0.94)}
+    </g>
+
+    <!-- Ring 2: Middle Counter-Clockwise Orbit -->
+    <g class="spin-rev" style="transform-origin: {cx}px {cy}px;">
+      <circle cx="{cx}" cy="{cy}" r="{r_mid}" fill="none" stroke="{C['sky']}" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.7"/>
+      {star4(cx, cy - r_mid, 6.0, C['white'], 0.95)}
+      <circle cx="{cx}" cy="{cy + r_mid}" r="3.4" fill="{C['lavender']}"/>
+    </g>
+
+    <!-- Ring 3: Inner Fast Dotted Orbit -->
+    <g class="spin-fast" style="transform-origin: {cx}px {cy}px;">
+      <circle cx="{cx}" cy="{cy}" r="{r_inner}" fill="none" stroke="{C['mint']}" stroke-width="1.0" stroke-dasharray="2 6" opacity="0.65"/>
+      <circle cx="{cx + r_inner}" cy="{cy}" r="2.6" fill="{C['amber']}"/>
+    </g>
+
+    <!-- Core Star Emblem -->
+    <circle cx="{cx}" cy="{cy}" r="52" fill="{C['lavender']}" opacity="0.18">
+      <animate attributeName="r" values="49;56;49" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="{cx}" cy="{cy}" r="47" fill="{C['void']}" stroke="{C['white']}" stroke-width="2.3"/>
+    <circle cx="{cx}" cy="{cy}" r="41" fill="none" stroke="{C['sky']}" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.85"/>
+    {star4(cx, cy - 13, 14, C['sky'], 0.98, 'pulse')}
+    <text x="{cx}" y="{cy + 14}" text-anchor="middle" fill="{C['white']}" font-size="11.5" font-weight="800" letter-spacing="1.6">AI CORE</text>
+    <text x="{cx}" y="{cy + 28}" text-anchor="middle" fill="{C['lavender']}" font-size="9.2" font-weight="700" letter-spacing="0.8">4 AGENTS</text>
+
+    {"".join(node_svgs)}
   </g>"""
 
-    return svg_wrap(1200, 366, "Unified Animated Tech Stack, AI Agents, and Creative Motion Dock", defs, styles, body)
 
+def build_ai_desktop() -> str:
+    defs = common_bg_defs("ai")
+    styles = """    .spin-slow { animation: spin 26s linear infinite; }
+    .spin-rev { animation: spinr 16s linear infinite; }
+    .spin-fast { animation: spin 10s linear infinite; }
+    .pulse { animation: pls 2.2s ease-in-out infinite; }
+    .tw1 { animation: tws 2.8s ease-in-out infinite; }
+    .sh0 { animation: sh 4.8s ease-in-out infinite 0.0s; }
+    .sh1 { animation: sh 4.8s ease-in-out infinite 1.2s; }
+    .sh2 { animation: sh 4.8s ease-in-out infinite 2.4s; }
+    .sh3 { animation: sh 4.8s ease-in-out infinite 3.6s; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinr { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes pls { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
+    @keyframes tws { 0%, 100% { opacity: 0.98; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.7); } }
+    @keyframes sh { 0% { transform: translateX(-140px); opacity: 0; } 20% { opacity: 0.11; } 80% { opacity: 0.11; } 100% { transform: translateX(620px); opacity: 0; } }"""
 
-# =====================================================================
-# 8. DYNAMIC GITHUB TELEMETRY CARD (1200x294) - AUTO-UPDATED BY ACTIONS
-# =====================================================================
-def build_github_telemetry(theme_name: str, stats: dict) -> str:
-    t = THEMES[theme_name]
-    is_dark = theme_name == "dark"
-    uid = f"tel-{theme_name}"
-    defs = surface_defs(uid, t, is_dark) + f"""
-    <linearGradient id="{uid}-area" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{t['emerald_led']}" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="{t['emerald_led']}" stop-opacity="0.02"/>
-    </linearGradient>"""
-
-    styles = """    .led { animation: led 2.4s ease-in-out infinite; }
-    .wave-draw { stroke-dasharray: 800; animation: wdraw 4.8s ease-in-out infinite alternate; }
-    .bar-grow { animation: bgrow 3.6s ease-in-out infinite alternate; }
-    @keyframes led { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-    @keyframes wdraw { 0% { stroke-dashoffset: 180; } 100% { stroke-dashoffset: 0; } }
-    @keyframes bgrow { 0% { opacity: 0.82; } 100% { opacity: 1; } }"""
-
-    # Build smooth 26-week contribution activity wave (x: 420..820, y: 120..226)
-    wk = stats["weekly_counts"]
-    max_w = max(1, max(wk))
-    x_start, x_end = 426.0, 822.0
-    y_base, y_top = 224.0, 126.0
-    step = (x_end - x_start) / max(1, len(wk) - 1)
-    pts = []
-    for i, val in enumerate(wk):
-        px = x_start + i * step
-        py = y_base - (val / max_w) * (y_base - y_top)
-        pts.append((px, py))
-
-    # Smooth quadratic spline through points
-    d_line = f"M {pts[0][0]:.1f} {pts[0][1]:.1f}"
-    for i in range(1, len(pts)):
-        x0, y0 = pts[i - 1]
-        x1, y1 = pts[i]
-        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-        d_line += f" Q {x0:.1f} {y0:.1f} {mx:.1f} {my:.1f}"
-    d_line += f" L {pts[-1][0]:.1f} {pts[-1][1]:.1f}"
-    d_area = f"{d_line} L {x_end:.1f} {y_base:.1f} L {x_start:.1f} {y_base:.1f} Z"
-
-    # Peak marker
-    peak_idx = max(range(len(wk)), key=lambda i: wk[i])
-    peak_x, peak_y = pts[peak_idx]
-
-    # Language bars (right panel x: 866..1150)
-    lang_colors = [t["emerald_led"], t["gold"], t["sage_soft"] if not is_dark else "#6EC6A8", t["gold_soft"]]
-    lang_svgs = []
-    for idx, (lname, pct) in enumerate(stats["top_langs"]):
-        ly = 114 + idx * 40
-        bar_w = max(12.0, 260.0 * (pct / 100.0))
-        lcol = lang_colors[idx % len(lang_colors)]
-        lang_svgs.append(
-            f'    <text x="876" y="{ly}" fill="{t["text_sub"]}" font-size="12" font-weight="600">{esc(lname)}</text>\n'
-            f'    <text x="1136" y="{ly}" text-anchor="end" fill="{t["gold"]}" font-size="11.5" font-weight="700" class="mono">{pct:.1f}%</text>\n'
-            f'    <rect x="876" y="{ly + 8}" width="260" height="8" rx="4" fill="{t["card_inner"]}" stroke="{t["border"]}" stroke-width="0.8"/>\n'
-            f'    <rect x="876" y="{ly + 8}" width="{bar_w:.1f}" height="8" rx="4" fill="{lcol}" class="bar-grow"/>'
-        )
-
-    # Metric tiles on left panel
-    metrics = [
-        ("CONTRIBUTIONS (1Y)", str(stats["total_contribs"]), t["emerald_led"]),
-        ("COMMITS LOGGED", str(stats["total_commits"]), t["gold"]),
-        ("BEST STREAK", f"{stats['best_streak']}d", t["gold_soft"]),
-        ("ACTIVE DAYS", str(stats["active_days"]), t["emerald_led"]),
+    skills = [
+        ("✦ Google Gemini", "REASONING", "System design, deep research & multimodal problem solving", C["sky"]),
+        ("✦ Antigravity", "AGENTIC IDE", "Multi-file refactors, visual checks & end-to-end builds", C["lavender"]),
+        ("✦ OpenCode", "TERMINAL", "Fast CLI-native coding agent directly inside the shell", C["mint"]),
+        ("✦ Hermes", "AUTOMATION", "Autonomous multi-agent workflows & task orchestration", C["rose"]),
     ]
-    metric_svgs = []
-    for idx, (mlbl, mval, mcol) in enumerate(metrics):
-        row = idx // 2
-        col = idx % 2
-        mx = 46 + col * 168
-        my = 96 + row * 86
-        metric_svgs.append(
-            f'    <rect x="{mx}" y="{my}" width="156" height="74" rx="10" fill="{t["card_inner"]}" stroke="{t["border"]}" stroke-width="1"/>\n'
-            f'    <circle cx="{mx + 16}" cy="{my + 20}" r="3" fill="{mcol}" class="led"/>\n'
-            f'    <text x="{mx + 26}" y="{my + 23.5}" fill="{t["muted"]}" font-size="9.5" font-weight="700" letter-spacing="0.8" class="mono">{esc(mlbl)}</text>\n'
-            f'    <text x="{mx + 16}" y="{my + 57}" fill="{t["text"]}" font-size="26" font-weight="700" class="serif">{esc(mval)}</text>'
+    rows = []
+    for i, (t, tag, desc, col) in enumerate(skills):
+        ry = 114 + i * 66
+        tag_w = len(tag) * 7.0 + 18
+        rows.append(
+            f'  <clipPath id="ai-rc-{i}"><rect x="594" y="{ry - 21}" width="554" height="54" rx="2"/></clipPath>\n'
+            f'  <rect x="594" y="{ry - 21}" width="554" height="54" rx="2" fill="{C["deep"]}" stroke="{C["dim"]}" stroke-width="1.2"/>\n'
+            f'  <g clip-path="url(#ai-rc-{i})"><rect x="594" y="{ry - 21}" width="110" height="54" fill="{col}" class="sh{i}"/></g>\n'
+            f'  <rect x="594" y="{ry - 21}" width="4.5" height="54" fill="{col}">\n'
+            f'    <animate attributeName="opacity" values="0.55;1;0.55" dur="2.4s" begin="{i * 0.5:.1f}s" repeatCount="indefinite"/>\n'
+            f'  </rect>\n'
+            f'  <text x="612" y="{ry}" fill="{col}" font-size="14.5" font-weight="800">{esc(t)}</text>\n'
+            f'  <rect x="{1136 - tag_w:.1f}" y="{ry - 14}" width="{tag_w:.1f}" height="18" rx="2" fill="{C["void"]}" stroke="{col}" stroke-width="1" stroke-opacity="0.85"/>\n'
+            f'  <text x="{1136 - tag_w/2:.1f}" y="{ry - 1.5}" text-anchor="middle" fill="{col}" font-size="9.5" font-weight="700" letter-spacing="0.8">{esc(tag)}</text>\n'
+            f'  <text x="612" y="{ry + 22}" fill="{C["muted"]}" font-size="12.5">{esc(desc)}</text>'
         )
 
-    body = f"""  <clipPath id="{uid}-c"><rect width="1200" height="294" rx="18"/></clipPath>
-  <g clip-path="url(#{uid}-c)">
-    <rect width="1200" height="294" fill="url(#{uid}-bg)"/>
-    <rect width="1200" height="294" fill="url(#{uid}-grid)"/>
-    <rect width="1200" height="294" fill="url(#{uid}-mesh-a)"/>
-    <rect x="1" y="1" width="1198" height="292" rx="17" fill="none" stroke="{t['border']}" stroke-width="1.4"/>
+    body = f"""  <rect width="1200" height="380" rx="10" fill="url(#ai-bg)"/>
+  <rect width="1200" height="380" rx="10" fill="url(#ai-nebula-l)"/>
+  <rect width="1200" height="380" rx="10" fill="url(#ai-nebula-r)"/>
+  <rect width="1200" height="380" rx="10" fill="url(#ai-dots)"/>
+  <rect width="1200" height="380" rx="10" fill="url(#ai-scan)"/>
 
-    <!-- Left Panel: Core Counts -->
-    <rect x="28" y="24" width="356" height="246" rx="14" fill="{t['card']}" stroke="{t['border']}" stroke-width="1.2"/>
-    <circle cx="48" cy="50" r="4" fill="{t['emerald_led']}" class="led"/>
-    <text x="60" y="54" fill="{t['gold']}" font-size="11" font-weight="700" letter-spacing="1.4" class="mono">GITHUB TELEMETRY</text>
-    <text x="364" y="54" text-anchor="end" fill="{t['muted']}" font-size="10.5" class="mono">AUTO-SYNC</text>
-    <line x1="46" y1="68" x2="366" y2="68" stroke="{t['border']}" stroke-width="1"/>
-    {"".join(metric_svgs)}
+  {rpg_box(26, 24, 518, 332, fill=C['void'], border=C['white'], outer_w=2.3, inset=5, corners=True)}
+  <text x="48" y="54" fill="{C['muted']}" font-size="10.5" letter-spacing="1.6">▸ CONSTELLATION // AGENT ORBIT</text>
+  {star4(520, 50, 4.8, C['amber'], 0.92, 'tw1')}
+  {star4(54, 330, 4.5, C['sky'], 0.9, 'tw1')}
+  {orbit_emblem_svg(285, 198, compact=False)}
 
-    <!-- Center Panel: 26-Week Contribution Activity Wave -->
-    <rect x="404" y="24" width="436" height="246" rx="14" fill="{t['card']}" stroke="{t['border']}" stroke-width="1.2"/>
-    <text x="426" y="54" fill="{t['text']}" font-size="14" font-weight="700">26-Week Contribution Wave</text>
-    <text x="818" y="54" text-anchor="end" fill="{t['gold']}" font-size="10.5" class="mono">PEAK: {max_w}/WK</text>
-    <line x1="426" y1="68" x2="818" y2="68" stroke="{t['border']}" stroke-width="1"/>
+  {rpg_box(568, 24, 606, 332, fill=C['void'], border=C['white'], outer_w=2.3, inset=5, corners=True)}
+  <text x="594" y="60" fill="{C['white']}" font-size="15" font-weight="800" letter-spacing="2">▸ EQUIPPED AI LOADOUT</text>
+  <text x="1146" y="60" text-anchor="end" fill="{C['lavender']}" font-size="11.5">4 ACTIVE TOOLS</text>
+  <line x1="594" y1="74" x2="1148" y2="74" stroke="{C['dim']}" stroke-width="1.1" stroke-dasharray="4 4"/>
+  {"".join(rows)}"""
 
-    <!-- Subtle horizontal chart gridlines -->
-    <line x1="426" y1="126" x2="822" y2="126" stroke="{t['border']}" stroke-width="0.8" stroke-dasharray="3 4"/>
-    <line x1="426" y1="175" x2="822" y2="175" stroke="{t['border']}" stroke-width="0.8" stroke-dasharray="3 4"/>
-    <line x1="426" y1="224" x2="822" y2="224" stroke="{t['border']}" stroke-width="1"/>
+    return svg_wrap(1200, 380, "Full-motion AI Toolbox featuring Google Gemini, Antigravity, OpenCode, and Hermes", defs, styles, body)
 
-    <path d="{d_area}" fill="url(#{uid}-area)"/>
-    <path d="{d_line}" fill="none" stroke="{t['emerald_led']}" stroke-width="2.4" stroke-linecap="round" class="wave-draw"/>
-    <circle cx="{peak_x:.1f}" cy="{peak_y:.1f}" r="4.5" fill="{t['gold']}" stroke="{t['card']}" stroke-width="1.8" class="led"/>
-    <text x="426" y="250" fill="{t['muted']}" font-size="10.5" class="mono">UPDATED VIA GITHUB ACTIONS  -  {esc(stats['updated_label'])}</text>
 
-    <!-- Right Panel: Public Language Composition -->
-    <rect x="860" y="24" width="312" height="246" rx="14" fill="{t['card']}" stroke="{t['border']}" stroke-width="1.2"/>
-    <text x="876" y="54" fill="{t['text']}" font-size="14" font-weight="700">Language Footprint</text>
-    <text x="1150" y="54" text-anchor="end" fill="{t['muted']}" font-size="10.5" class="mono">PUBLIC REPOS</text>
-    <line x1="876" y1="68" x2="1150" y2="68" stroke="{t['border']}" stroke-width="1"/>
-    {"".join(lang_svgs)}
-  </g>"""
+def build_ai_mobile() -> str:
+    defs = common_bg_defs("aim")
+    styles = """    .spin-slow { animation: spin 26s linear infinite; }
+    .spin-rev { animation: spinr 16s linear infinite; }
+    .spin-fast { animation: spin 10s linear infinite; }
+    .pulse { animation: pls 2.2s ease-in-out infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinr { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes pls { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }"""
 
-    return svg_wrap(1200, 294, "Dynamic GitHub Telemetry and Contribution Wave for WidyatamaX", defs, styles, body)
+    skills = [
+        ("✦ Google Gemini", "REASONING", "System design & multimodal analysis", C["sky"]),
+        ("✦ Antigravity", "IDE AGENT", "Multi-file refactors & full builds", C["lavender"]),
+        ("✦ OpenCode", "TERMINAL", "Fast CLI-native coding in the shell", C["mint"]),
+        ("✦ Hermes", "AUTOMATION", "Autonomous workflows & orchestration", C["rose"]),
+    ]
+    rows = []
+    for i, (t, tag, desc, col) in enumerate(skills):
+        ry = 434 + i * 64
+        tag_w = len(tag) * 6.8 + 14
+        rows.append(
+            f'  <rect x="44" y="{ry - 19}" width="392" height="52" rx="2" fill="{C["deep"]}" stroke="{C["dim"]}" stroke-width="1.1"/>\n'
+            f'  <rect x="44" y="{ry - 19}" width="4" height="52" fill="{col}"/>\n'
+            f'  <text x="60" y="{ry}" fill="{col}" font-size="13.5" font-weight="800">{esc(t)}</text>\n'
+            f'  <rect x="{428 - tag_w:.1f}" y="{ry - 13}" width="{tag_w:.1f}" height="17" rx="2" fill="{C["void"]}" stroke="{col}" stroke-width="1" stroke-opacity="0.8"/>\n'
+            f'  <text x="{428 - tag_w/2:.1f}" y="{ry - 1.5}" text-anchor="middle" fill="{col}" font-size="9" font-weight="700">{esc(tag)}</text>\n'
+            f'  <text x="60" y="{ry + 21}" fill="{C["muted"]}" font-size="11.5">{esc(desc)}</text>'
+        )
+
+    body = f"""  <rect width="480" height="704" rx="10" fill="url(#aim-bg)"/>
+  <rect width="480" height="704" rx="10" fill="url(#aim-dots)"/>
+
+  {rpg_box(24, 22, 432, 316, fill=C['void'], border=C['white'], outer_w=2.2, inset=4.5, corners=True)}
+  <text x="44" y="48" fill="{C['muted']}" font-size="10" letter-spacing="1.4">▸ AGENT ORBIT</text>
+  {orbit_emblem_svg(240, 188, compact=True)}
+
+  {rpg_box(24, 356, 432, 326, fill=C['void'], border=C['white'], outer_w=2.2, inset=4.5, corners=True)}
+  <text x="44" y="388" fill="{C['white']}" font-size="14" font-weight="800" letter-spacing="1.6">▸ EQUIPPED AI LOADOUT</text>
+  <line x1="44" y1="400" x2="436" y2="400" stroke="{C['dim']}" stroke-width="1" stroke-dasharray="4 4"/>
+  {"".join(rows)}"""
+
+    return svg_wrap(480, 704, "Mobile Full-Motion AI Toolbox", defs, styles, body)
 
 
 # =====================================================================
-# 9. ANIMATED HARMONIC WAVE FOOTER (1200x168)
+# 10. FULL-MOTION SEMARANG NIGHT SKYLINE (Shooting Stars + Boulevard Traffic + Flame Glow)
 # =====================================================================
-def build_footer(theme_name: str) -> str:
-    t = THEMES[theme_name]
-    is_dark = theme_name == "dark"
-    uid = f"ft-{theme_name}"
-    defs = surface_defs(uid, t, is_dark)
-
-    styles = """    .hw-1 { animation: hw1 6.5s linear infinite; }
-    .hw-2 { animation: hw2 8.5s linear infinite; }
-    .hw-3 { animation: hw1 10.5s linear infinite; }
-    .led { animation: led 2.6s ease-in-out infinite; }
-    @keyframes hw1 { from { transform: translateX(0px); } to { transform: translateX(-240px); } }
+def build_semarang_skyline() -> str:
+    defs = common_bg_defs("smg")
+    styles = """    .tw1 { animation: tws 2.4s ease-in-out infinite; }
+    .tw2 { animation: tws 3.6s ease-in-out infinite 1.1s; }
+    .hw1 { animation: hw 5.5s linear infinite; }
+    .hw2 { animation: hw2 7.5s linear infinite; }
+    .hw3 { animation: hw 9.5s linear infinite; }
+    .glow { animation: gl 2.0s ease-in-out infinite; }
+    .glow-soft { animation: gls 2.4s ease-in-out infinite; }
+    .sht1 { animation: s1 6.0s linear infinite; }
+    .sht2 { animation: s2 8.2s linear infinite 2.8s; }
+    .car1 { animation: c1 5.4s linear infinite; }
+    .car2 { animation: c2 6.8s linear infinite 1.5s; }
+    .car3 { animation: c1 4.2s linear infinite 2.8s; }
+    @keyframes tws { 0%, 100% { opacity: 0.96; } 50% { opacity: 0.18; } }
+    @keyframes hw { from { transform: translateX(0px); } to { transform: translateX(-240px); } }
     @keyframes hw2 { from { transform: translateX(-240px); } to { transform: translateX(0px); } }
-    @keyframes led { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }"""
+    @keyframes gl { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+    @keyframes gls { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.06; } }
+    @keyframes s1 { 0%, 66% { transform: translate(0px, 0px); opacity: 0; } 72% { opacity: 0.95; } 88% { transform: translate(-180px, 60px); opacity: 0; } 100% { opacity: 0; } }
+    @keyframes s2 { 0%, 70% { transform: translate(0px, 0px); opacity: 0; } 76% { opacity: 0.88; } 92% { transform: translate(-160px, 52px); opacity: 0; } 100% { opacity: 0; } }
+    @keyframes c1 { 0% { transform: translateX(-80px); } 100% { transform: translateX(1280px); } }
+    @keyframes c2 { 0% { transform: translateX(1280px); } 100% { transform: translateX(-80px); } }"""
 
-    # Seamless periodic guitar harmonic waves (period = 240px, drawn across 0..1680)
-    def sine_path(y0: float, amp: float, phase: float = 0.0) -> str:
+    def wave(y0: float, amp: float, phase: float) -> str:
         pts = []
-        for x in range(0, 1681, 15):
+        for x in range(0, 1681, 20):
             y = y0 + math.sin((x / 240.0) * 2 * math.pi + phase) * amp
             pts.append(f"{'M' if x == 0 else 'L'} {x} {y:.1f}")
         return " ".join(pts)
 
-    p1 = sine_path(118, 9.0, 0.0)
-    p2 = sine_path(124, 6.5, 1.4)
-    p3 = sine_path(130, 4.5, 2.8)
+    lit_windows = [
+        (78, 108, C["amber"]), (92, 108, C["sky"]), (78, 122, C["lavender"]),
+        (160, 96, C["amber"]), (174, 112, C["amber"]), (188, 96, C["sky"]),
+        (794, 104, C["lavender"]), (810, 120, C["amber"]), (832, 104, C["sky"]),
+        (984, 100, C["sky"]), (1000, 116, C["amber"]), (1062, 106, C["lavender"]),
+        (1076, 106, C["amber"]), (1126, 114, C["sky"]),
+    ]
+    win_svg = "\n  ".join(
+        f'<rect x="{wx}" y="{wy}" width="6" height="8" rx="1" fill="{wc}" class="{"tw1" if i % 2 == 0 else "tw2"}"/>'
+        for i, (wx, wy, wc) in enumerate(lit_windows)
+    )
+    arches = "\n  ".join(
+        f'<path d="M {ax} 138 L {ax} 118 A 7 7 0 0 1 {ax + 14} 118 L {ax + 14} 138 Z" fill="{C["amber"]}" opacity="0.6" class="{"tw1" if i % 2 == 0 else "tw2"}"/>'
+        for i, ax in enumerate(range(288, 456, 26))
+    )
 
-    body = f"""  <clipPath id="{uid}-c"><rect width="1200" height="168" rx="18"/></clipPath>
-  <g clip-path="url(#{uid}-c)">
-    <rect width="1200" height="168" fill="url(#{uid}-bg)"/>
-    <rect width="1200" height="168" fill="url(#{uid}-mesh-b)"/>
-    <rect x="1" y="1" width="1198" height="166" rx="17" fill="none" stroke="{t['border']}" stroke-width="1.4"/>
+    body = f"""  <clipPath id="smg-c"><rect width="1200" height="164" rx="10"/></clipPath>
+  <g clip-path="url(#smg-c)">
+    <rect width="1200" height="164" fill="url(#smg-bg)"/>
+    <rect width="1200" height="164" fill="url(#smg-nebula-l)"/>
+    <rect width="1200" height="164" fill="url(#smg-nebula-r)"/>
+    <rect width="1200" height="164" fill="url(#smg-dots)"/>
 
-    <!-- Top gold hairline -->
-    <rect x="180" y="1" width="840" height="2" fill="url(#{uid}-gold-line)"/>
+    <!-- 2 Shooting Stars -->
+    <line x1="480" y1="16" x2="546" y2="-6" stroke="{C['sky']}" stroke-width="1.6" stroke-linecap="round" class="sht1"/>
+    <line x1="1080" y1="18" x2="1140" y2="-2" stroke="{C['lavender']}" stroke-width="1.4" stroke-linecap="round" class="sht2"/>
 
-    <!-- Flowing Harmonic Guitar Waves -->
-    <path d="{p1}" fill="none" stroke="{t['gold']}" stroke-width="1.6" opacity="0.62" class="hw-1"/>
-    <path d="{p2}" fill="none" stroke="{t['emerald_led']}" stroke-width="1.3" opacity="0.48" class="hw-2"/>
-    <path d="{p3}" fill="none" stroke="{t['sage_soft']}" stroke-width="1.1" opacity="0.52" class="hw-3"/>
+    <!-- 3 Layered Flowing Harmonic Guitar Waves -->
+    <path d="{wave(58, 7.5, 0.0)}" fill="none" stroke="{C['lavender']}" stroke-width="1.3" opacity="0.4" class="hw1"/>
+    <path d="{wave(66, 5.5, 1.8)}" fill="none" stroke="{C['sky']}" stroke-width="1.1" opacity="0.34" class="hw2"/>
+    <path d="{wave(74, 4.0, 3.2)}" fill="none" stroke="{C['rose']}" stroke-width="0.95" opacity="0.28" class="hw3"/>
 
-    <!-- Footer Editorial Signoff -->
-    <circle cx="48" cy="48" r="4" fill="{t['emerald_led']}" class="led"/>
-    <text x="62" y="52" fill="{t['gold']}" font-size="11.5" font-weight="700" letter-spacing="1.6" class="mono">SIGNAL CLEAR  -  OPEN TO COLLABORATION</text>
-    <text x="1152" y="52" text-anchor="end" fill="{t['muted']}" font-size="11.5" class="mono">SEMARANG, INDONESIA</text>
+    {star4(110, 34, 5.0, C['white'], 0.94, 'tw1')}
+    {star4(236, 44, 4.0, C['lavender'], 0.88, 'tw2')}
+    {star4(520, 30, 4.8, C['sky'], 0.92, 'tw2')}
+    {star4(714, 38, 5.2, C['white'], 0.94, 'tw1')}
+    {star4(876, 32, 4.4, C['rose'], 0.88, 'tw2')}
+    {star4(1096, 46, 5.4, C['lavender'], 0.92, 'tw1')}
+    <circle cx="950" cy="36" r="22" fill="{C['amber']}" class="glow-soft"/>
+    <path d="M 946 24 A 15 15 0 1 0 956 48 A 11.5 11.5 0 1 1 946 24 Z" fill="{C['amber']}" opacity="0.92"/>
 
-    <text x="600" y="88" text-anchor="middle" fill="{t['text']}" font-size="20" font-weight="700" class="serif">Reza Widya Utama  -  WidyatamaX</text>
-    <text x="600" y="150" text-anchor="middle" fill="{t['muted']}" font-size="11.5" class="mono">Crafted with precision, offline-first principles, and six strings in tune.</text>
+    <!-- City Skyline Silhouettes -->
+    <g fill="#080710" stroke="{C['dim']}" stroke-width="1.1">
+      <rect x="30" y="96" width="84" height="68"/>
+      <rect x="136" y="80" width="76" height="84"/>
+      <rect x="224" y="106" width="44" height="58"/>
+      <rect x="276" y="98" width="194" height="66"/>
+      <rect x="276" y="76" width="24" height="22"/>
+      <path d="M 276 76 Q 288 60 300 76 Z"/>
+      <rect x="446" y="76" width="24" height="22"/>
+      <path d="M 446 76 Q 458 60 470 76 Z"/>
+      <rect x="570" y="138" width="60" height="26"/>
+      <polygon points="586,138 594,58 606,58 614,138"/>
+      <rect x="692" y="106" width="64" height="58"/>
+      <rect x="772" y="88" width="88" height="76"/>
+      <rect x="876" y="102" width="62" height="62"/>
+      <rect x="962" y="82" width="74" height="82"/>
+      <rect x="1048" y="92" width="64" height="72"/>
+      <rect x="1120" y="104" width="54" height="60"/>
+    </g>
+
+    <!-- Glowing Tugu Muda Flame Tip with Expanding Ripple -->
+    <circle cx="600" cy="48" r="14" fill="none" stroke="{C['amber']}" stroke-width="1.1">
+      <animate attributeName="r" values="8;26" dur="2.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.7;0" dur="2.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="600" cy="48" r="16" fill="{C['amber']}" class="glow-soft"/>
+    <path d="M 600 34 C 606 44 607 52 600 58 C 593 52 594 44 600 34 Z" fill="{C['amber']}" class="glow"/>
+
+    {arches}
+    {win_svg}
+
+    <!-- Boulevard Road + Gliding Night Traffic Light Streaks -->
+    <line x1="16" y1="154" x2="1184" y2="154" stroke="{C['lavender']}" stroke-width="1" opacity="0.5"/>
+    <rect x="0" y="151" width="38" height="2.4" rx="1.2" fill="{C['sky']}" opacity="0.9" class="car1"/>
+    <rect x="0" y="156" width="32" height="2.2" rx="1.1" fill="{C['rose']}" opacity="0.85" class="car2"/>
+    <rect x="0" y="151" width="24" height="2.0" rx="1.0" fill="{C['amber']}" opacity="0.85" class="car3"/>
+
+    <text x="26" y="26" fill="{C['muted']}" font-size="10.5" letter-spacing="1.8">▸ SEMARANG AT NIGHT // TUGU MUDA &amp; LAWANG SEWU</text>
   </g>"""
 
-    return svg_wrap(1200, 168, "Animated Harmonic Wave Footer for WidyatamaX", defs, styles, body)
+    return svg_wrap(1200, 164, "Full-motion Semarang at night skyline with Tugu Muda, Lawang Sewu, and night lights", defs, styles, body)
 
 
-def write_svg(rel_path: str, content: str) -> None:
-    # Strict XML validation before writing
+# =====================================================================
+# 11. FULL-MOTION SAVE POINT FOOTER (Desktop 1200x176 & Mobile 480x216)
+# =====================================================================
+def build_footer(mobile: bool = False) -> str:
+    w = 480 if mobile else 1200
+    h = 216 if mobile else 176
+    uid = "ftm" if mobile else "ft"
+    defs = common_bg_defs(uid)
+    styles = """    .tri { animation: trib 1.0s ease-in-out infinite; }
+    .tw1 { animation: tws 2.6s ease-in-out infinite; }
+    .tw2 { animation: tws 3.4s ease-in-out infinite 1.0s; }
+    .swp { animation: swp 4.6s ease-in-out infinite; }
+    .hw { animation: hw 7s linear infinite; }
+    @keyframes trib { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(3.5px); } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.22; transform: scale(0.7); } }
+    @keyframes swp { 0% { transform: translateX(-220px); opacity: 0; } 20% { opacity: 0.9; } 80% { opacity: 0.9; } 100% { transform: translateX(920px); opacity: 0; } }
+    @keyframes hw { from { transform: translateX(0px); } to { transform: translateX(-240px); } }"""
+
+    wpts = " ".join(
+        f"{'M' if x == 0 else 'L'} {x} {96 + math.sin((x / 240.0) * 2 * math.pi) * 9:.1f}"
+        for x in range(0, 1681, 20)
+    )
+
+    if not mobile:
+        body = f"""  <clipPath id="ft-c"><rect width="1200" height="176" rx="10"/></clipPath>
+  <g clip-path="url(#ft-c)">
+    <rect width="1200" height="176" fill="url(#ft-bg)"/>
+    <rect width="1200" height="176" fill="url(#ft-nebula-l)"/>
+    <rect width="1200" height="176" fill="url(#ft-nebula-r)"/>
+    <rect width="1200" height="176" fill="url(#ft-dots)"/>
+    <path d="{wpts}" fill="none" stroke="{C['lavender']}" stroke-width="1.2" opacity="0.32" class="hw"/>
+    {star4(74, 48, 6.2, C['white'], 0.94, 'tw1')}
+    {star4(1124, 52, 6.8, C['lavender'], 0.94, 'tw2')}
+    {star4(104, 134, 4.8, C['sky'], 0.88, 'tw2')}
+    {star4(1092, 136, 5.0, C['rose'], 0.88, 'tw1')}
+
+    {rpg_box(160, 42, 880, 110, fill=C['void'], border=C['white'], outer_w=2.4, inset=5, corners=True)}
+    <clipPath id="ft-bc"><rect x="160" y="42" width="880" height="110"/></clipPath>
+    <g clip-path="url(#ft-bc)">
+      <rect x="160" y="42" width="220" height="3" fill="url(#ft-shimmer)" class="swp"/>
+    </g>
+    {rpg_box(184, 18, 168, 34, fill=C['void'], border=C['white'], outer_w=2.0, inset=3.5)}
+    <text x="268" y="39.5" text-anchor="middle" fill="{C['sky']}" font-size="12.5" font-weight="800" letter-spacing="2">SAVE POINT</text>
+
+    <text x="600" y="92" text-anchor="middle" fill="{C['white']}" font-size="17" font-weight="700" class="sans">"Thanks for visiting. Stay curious, keep building."</text>
+    <text x="600" y="124" text-anchor="middle" fill="{C['muted']}" font-size="13">Made with ☕ &amp; six strings in Semarang, Indonesia · Reza Widya Utama (@WidyatamaX)</text>
+    <polygon points="1008,122 1020,122 1014,132" fill="{C['white']}" class="tri"/>
+  </g>"""
+    else:
+        body = f"""  <clipPath id="ftm-c"><rect width="480" height="216" rx="10"/></clipPath>
+  <g clip-path="url(#ftm-c)">
+    <rect width="480" height="216" fill="url(#ftm-bg)"/>
+    <rect width="480" height="216" fill="url(#ftm-nebula-l)"/>
+    <rect width="480" height="216" fill="url(#ftm-dots)"/>
+    <path d="{wpts}" fill="none" stroke="{C['lavender']}" stroke-width="1.1" opacity="0.28" class="hw"/>
+    {star4(42, 26, 4.8, C['white'], 0.94, 'tw1')}
+    {star4(438, 28, 5.2, C['lavender'], 0.94, 'tw2')}
+
+    {rpg_box(22, 46, 436, 148, fill=C['void'], border=C['white'], outer_w=2.2, inset=4.5, corners=True)}
+    {rpg_box(40, 22, 152, 32, fill=C['void'], border=C['white'], outer_w=2.0, inset=3.5)}
+    <text x="116" y="42.5" text-anchor="middle" fill="{C['sky']}" font-size="12" font-weight="800" letter-spacing="1.8">SAVE POINT</text>
+
+    <text x="240" y="96" text-anchor="middle" fill="{C['white']}" font-size="15" font-weight="700" class="sans">"Thanks for visiting.</text>
+    <text x="240" y="118" text-anchor="middle" fill="{C['white']}" font-size="15" font-weight="700" class="sans">Stay curious, keep building."</text>
+    <text x="240" y="152" text-anchor="middle" fill="{C['muted']}" font-size="11.5">Made with ☕ &amp; six strings in Semarang</text>
+    <text x="240" y="170" text-anchor="middle" fill="{C['lavender']}" font-size="11.5">@WidyatamaX</text>
+    <polygon points="426,168 438,168 432,178" fill="{C['white']}" class="tri"/>
+  </g>"""
+
+    return svg_wrap(w, h, "Full-Motion Save Point Footer - WidyatamaX", defs, styles, body)
+
+
+def write_and_validate(rel_path: str, content: str) -> None:
     ET.fromstring(content.encode("utf-8"))
-    # Enforce zero em dash / en dash inside generated SVG copy
     if "\u2014" in content or "\u2013" in content:
-        raise ValueError(f"Forbidden em/en dash found in {rel_path}")
+        raise ValueError(f"Em/en dash found in {rel_path}")
+    if "@keyframes" not in content and "<animate" not in content:
+        raise ValueError(f"Static SVG without animation: {rel_path}")
     out = ASSETS / rel_path
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(content, encoding="utf-8")
@@ -1215,50 +1875,59 @@ def write_svg(rel_path: str, content: str) -> None:
 
 def main() -> None:
     undip_uri = load_undip_data_uri()
-    stats = load_telemetry()
+
+    files: dict[str, str] = {
+        "header.svg": build_header_desktop(),
+        "m/header.svg": build_header_mobile(),
+        "desk.svg": build_desk(undip_uri),
+        "neofetch.svg": build_neofetch_desktop(),
+        "m/neofetch.svg": build_neofetch_mobile(),
+        "projects/openformu.svg": build_project_openformu(),
+        "projects/signal-01.svg": build_project_signal01(),
+        "projects/signal-02.svg": build_project_signal02(),
+        "timeline.svg": build_timeline_desktop(),
+        "m/timeline.svg": build_timeline_mobile(),
+        "marquee.svg": build_marquee(mobile=False),
+        "m/marquee.svg": build_marquee(mobile=True),
+        "stack.svg": build_stack_desktop(),
+        "m/stack.svg": build_stack_mobile(),
+        "ai-orbit.svg": build_ai_desktop(),
+        "m/ai-orbit.svg": build_ai_mobile(),
+        "divider.svg": build_divider(mobile=False),
+        "m/divider.svg": build_divider(mobile=True),
+        "semarang.svg": build_semarang_skyline(),
+        "footer.svg": build_footer(mobile=False),
+        "m/footer.svg": build_footer(mobile=True),
+    }
 
     sections = [
-        ("about", "01", "Identity & Craft", "ANIMAL SCIENCE MEETS SOFTWARE"),
-        ("flagship", "02", "Flagship Release", "OPEN-SOURCE & MICROSOFT STORE"),
-        ("vault", "03", "R&D Vault", "CLASSIFIED SIGNALS & LABS"),
-        ("stack", "04", "Tech & Creative Dock", "SYSTEMS - AI AGENTS - MOTION"),
-        ("telemetry", "05", "Live Telemetry", "AUTO-SYNCED VIA GITHUB ACTIONS"),
+        ("about", "ABOUT ME", "CH.01", C["lavender"]),
+        ("projects", "PROJECTS & LAB", "CH.02", C["mint"]),
+        ("journey", "JOURNEY", "CH.03", C["sky"]),
+        ("stack", "TECH STACK", "CH.04", C["amber"]),
+        ("ai", "AI TOOLBOX", "CH.05", C["rose"]),
+        ("stats", "GITHUB STATS", "CH.06", C["lavender"]),
     ]
+    for slug, title, ch, col in sections:
+        files[f"sections/{slug}.svg"] = build_section_header(title, ch, col, mobile=False)
+        files[f"m/section-{slug}.svg"] = build_section_header(title, ch, col, mobile=True)
 
-    action_buttons = [
-        ("github-repo", 278, "OpenFormu on GitHub", "WidyatamaX/OpenFormu (v1.4.2)", "emerald_led"),
-        ("ms-store", 282, "Microsoft Store", "Publisher: Widyatama (Windows)", "gold"),
-        ("web-pwa", 268, "Launch Web PWA", "widyatamax.github.io/OpenFormu", "sage_soft"),
-        ("contact-gh", 224, "GitHub Profile", "github.com/WidyatamaX", "emerald_led"),
-        ("contact-mail", 296, "Direct Email", "rezawidyautama567@gmail.com", "gold"),
-    ]
+    icon_mail = (
+        f'<rect x="0" y="3" width="18" height="13" rx="1.5" fill="none" stroke="{C["white"]}" stroke-width="1.6"/>'
+        f'<path d="M 1 4 L 9 11 L 17 4" fill="none" stroke="{C["rose"]}" stroke-width="1.6" stroke-linejoin="round"/>'
+    )
+    icon_gh = (
+        f'<circle cx="9" cy="10" r="7.5" fill="none" stroke="{C["white"]}" stroke-width="1.6"/>'
+        f'<path d="M 5.5 11.5 L 7.5 9.5 L 5.5 7.5 M 9.5 12.5 L 13 12.5" fill="none" stroke="{C["lavender"]}" stroke-width="1.6" stroke-linecap="round"/>'
+    )
 
-    count = 0
-    for theme in ("dark", "light"):
-        write_svg(f"{theme}/hero.svg", build_hero(theme, undip_uri))
-        count += 1
-        write_svg(f"{theme}/telemetry-strip.svg", build_telemetry_strip(theme))
-        count += 1
-        write_svg(f"{theme}/openformu.svg", build_openformu_card(theme))
-        count += 1
-        write_svg(f"{theme}/vault-leaks.svg", build_vault_leaks(theme))
-        count += 1
-        write_svg(f"{theme}/stack-dock.svg", build_stack_dock(theme))
-        count += 1
-        write_svg(f"{theme}/github-telemetry.svg", build_github_telemetry(theme, stats))
-        count += 1
-        write_svg(f"{theme}/footer.svg", build_footer(theme))
-        count += 1
+    files["social/email.svg"] = build_social_btn(296, "rezawidyautama567@gmail.com", C["rose"], icon_mail)
+    files["social/github.svg"] = build_social_btn(184, "@WidyatamaX", C["lavender"], icon_gh)
 
-        for slug, idx_lbl, title, sub in sections:
-            write_svg(f"{theme}/section-{slug}.svg", build_section_header(theme, slug, idx_lbl, title, sub))
-            count += 1
+    for rel, content in files.items():
+        write_and_validate(rel, content)
 
-        for bslug, bw, blbl, bsub, bacc in action_buttons:
-            write_svg(f"{theme}/btn-{bslug}.svg", build_action_button(theme, bslug, bw, blbl, bsub, bacc))
-            count += 1
-
-    print(f"Generated and validated {count} dual-theme animated SVGs in {ASSETS}/dark and {ASSETS}/light")
+    print(f"Generated and XML-validated {len(files)} full-motion Nightscape RPG SVGs in {ASSETS}")
 
 
 if __name__ == "__main__":

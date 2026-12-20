@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216" role="img" aria-label="Full-Motion Save Point Footer - WidyatamaX">
+  <title>Full-Motion Save Point Footer - WidyatamaX</title>
+  <defs>
+    <linearGradient id="ftm-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090810"/>
+      <stop offset="52%" stop-color="#141028"/>
+      <stop offset="100%" stop-color="#0c0a16"/>
+    </linearGradient>
+    <radialGradient id="ftm-nebula-l" cx="20%" cy="26%" r="58%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="#8b80f9" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#0b0a12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ftm-nebula-r" cx="84%" cy="76%" r="54%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.19"/>
+      <stop offset="65%" stop-color="#f472b6" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b0a12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ftm-shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#f5f2eb" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ftm-vscan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="ftm-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#f5f2eb" opacity="0.075"/>
+    </pattern>
+    <pattern id="ftm-scan" width="4" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="4" y2="0" stroke="#f5f2eb" stroke-width="0.6" opacity="0.028"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .tri { animation: trib 1.0s ease-in-out infinite; }
+    .tw1 { animation: tws 2.6s ease-in-out infinite; }
+    .tw2 { animation: tws 3.4s ease-in-out infinite 1.0s; }
+    .swp { animation: swp 4.6s ease-in-out infinite; }
+    .hw { animation: hw 7s linear infinite; }
+    @keyframes trib { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(3.5px); } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.22; transform: scale(0.7); } }
+    @keyframes swp { 0% { transform: translateX(-220px); opacity: 0; } 20% { opacity: 0.9; } 80% { opacity: 0.9; } 100% { transform: translateX(920px); opacity: 0; } }
+    @keyframes hw { from { transform: translateX(0px); } to { transform: translateX(-240px); } }
+  </style>
+  <clipPath id="ftm-c"><rect width="480" height="216" rx="10"/></clipPath>
+  <g clip-path="url(#ftm-c)">
+    <rect width="480" height="216" fill="url(#ftm-bg)"/>
+    <rect width="480" height="216" fill="url(#ftm-nebula-l)"/>
+    <rect width="480" height="216" fill="url(#ftm-dots)"/>
+    <path d="M 0 96.0 L 20 100.5 L 40 103.8 L 60 105.0 L 80 103.8 L 100 100.5 L 120 96.0 L 140 91.5 L 160 88.2 L 180 87.0 L 200 88.2 L 220 91.5 L 240 96.0 L 260 100.5 L 280 103.8 L 300 105.0 L 320 103.8 L 340 100.5 L 360 96.0 L 380 91.5 L 400 88.2 L 420 87.0 L 440 88.2 L 460 91.5 L 480 96.0 L 500 100.5 L 520 103.8 L 540 105.0 L 560 103.8 L 580 100.5 L 600 96.0 L 620 91.5 L 640 88.2 L 660 87.0 L 680 88.2 L 700 91.5 L 720 96.0 L 740 100.5 L 760 103.8 L 780 105.0 L 800 103.8 L 820 100.5 L 840 96.0 L 860 91.5 L 880 88.2 L 900 87.0 L 920 88.2 L 940 91.5 L 960 96.0 L 980 100.5 L 1000 103.8 L 1020 105.0 L 1040 103.8 L 1060 100.5 L 1080 96.0 L 1100 91.5 L 1120 88.2 L 1140 87.0 L 1160 88.2 L 1180 91.5 L 1200 96.0 L 1220 100.5 L 1240 103.8 L 1260 105.0 L 1280 103.8 L 1300 100.5 L 1320 96.0 L 1340 91.5 L 1360 88.2 L 1380 87.0 L 1400 88.2 L 1420 91.5 L 1440 96.0 L 1460 100.5 L 1480 103.8 L 1500 105.0 L 1520 103.8 L 1540 100.5 L 1560 96.0 L 1580 91.5 L 1600 88.2 L 1620 87.0 L 1640 88.2 L 1660 91.5 L 1680 96.0" fill="none" stroke="#a78bfa" stroke-width="1.1" opacity="0.28" class="hw"/>
+    <polygon points="42.0,21.2 43.3,24.7 46.8,26.0 43.3,27.3 42.0,30.8 40.7,27.3 37.2,26.0 40.7,24.7" fill="#f5f2eb" opacity="0.94" class="tw1" style="transform-origin: 42.0px 26.0px;"/>
+    <polygon points="438.0,22.8 439.5,26.5 443.2,28.0 439.5,29.5 438.0,33.2 436.5,29.5 432.8,28.0 436.5,26.5" fill="#a78bfa" opacity="0.94" class="tw2" style="transform-origin: 438.0px 28.0px;"/>
+
+      <g class="rpg-box">
+    <rect x="22" y="46" width="436" height="148" rx="2.0" fill="#0b0a12" fill-opacity="0.94" stroke="#f5f2eb" stroke-width="2.2"/>
+    <rect x="26.5" y="50.5" width="427.0" height="139.0" rx="1.0" fill="none" stroke="#f5f2eb" stroke-width="1" opacity="0.65"/>
+    <path d="M 21 54 L 21 45 L 30 45 M 450 45 L 459 45 L 459 54 M 21 186 L 21 195 L 30 195 M 450 195 L 459 195 L 459 186" fill="none" stroke="#a78bfa" stroke-width="2" opacity="0.95"/>
+  </g>
+      <g class="rpg-box">
+    <rect x="40" y="22" width="152" height="32" rx="2.0" fill="#0b0a12" fill-opacity="0.94" stroke="#f5f2eb" stroke-width="2.0"/>
+    <rect x="43.5" y="25.5" width="145.0" height="25.0" rx="1.0" fill="none" stroke="#f5f2eb" stroke-width="1" opacity="0.65"/>
+  </g>
+    <text x="116" y="42.5" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800" letter-spacing="1.8">SAVE POINT</text>
+
+    <text x="240" y="96" text-anchor="middle" fill="#f5f2eb" font-size="15" font-weight="700" class="sans">"Thanks for visiting.</text>
+    <text x="240" y="118" text-anchor="middle" fill="#f5f2eb" font-size="15" font-weight="700" class="sans">Stay curious, keep building."</text>
+    <text x="240" y="152" text-anchor="middle" fill="#9b97b8" font-size="11.5">Made with ☕ &amp; six strings in Semarang</text>
+    <text x="240" y="170" text-anchor="middle" fill="#a78bfa" font-size="11.5">@WidyatamaX</text>
+    <polygon points="426,168 438,168 432,178" fill="#f5f2eb" class="tri"/>
+  </g>
+</svg>

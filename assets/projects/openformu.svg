@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="388" height="236" viewBox="0 0 388 236" role="img" aria-label="OpenFormu Live Animated Project Card">
+  <title>OpenFormu Live Animated Project Card</title>
+  <defs>
+    <linearGradient id="pof-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090810"/>
+      <stop offset="52%" stop-color="#141028"/>
+      <stop offset="100%" stop-color="#0c0a16"/>
+    </linearGradient>
+    <radialGradient id="pof-nebula-l" cx="20%" cy="26%" r="58%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="#8b80f9" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#0b0a12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pof-nebula-r" cx="84%" cy="76%" r="54%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.19"/>
+      <stop offset="65%" stop-color="#f472b6" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b0a12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pof-shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#7dd3fc" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#f5f2eb" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pof-vscan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="pof-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#f5f2eb" opacity="0.075"/>
+    </pattern>
+    <pattern id="pof-scan" width="4" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="4" y2="0" stroke="#f5f2eb" stroke-width="0.6" opacity="0.028"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .led { animation: ld 1.6s ease-in-out infinite; }
+    .cv { stroke-dasharray: 340; animation: cv 3.8s ease-in-out infinite; }
+    .swp { animation: sw 4.2s ease-in-out infinite; }
+    .ar { animation: arb 1.2s ease-in-out infinite; }
+    @keyframes ld { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
+    @keyframes cv { 0% { stroke-dashoffset: 340; } 48%, 82% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -340; } }
+    @keyframes sw { 0% { transform: translateX(-140px); opacity: 0; } 20% { opacity: 0.8; } 80% { opacity: 0.8; } 100% { transform: translateX(420px); opacity: 0; } }
+    @keyframes arb { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(3px); } }
+  </style>
+  <clipPath id="pof-c"><rect width="388" height="236" rx="8"/></clipPath>
+  <g clip-path="url(#pof-c)">
+    <rect width="388" height="236" fill="url(#pof-bg)"/>
+    <rect width="388" height="236" fill="url(#pof-dots)"/>
+      <g class="rpg-box">
+    <rect x="6" y="6" width="376" height="224" rx="2.0" fill="#0b0a12" fill-opacity="0.94" stroke="#f5f2eb" stroke-width="2.1"/>
+    <rect x="10.5" y="10.5" width="367.0" height="215.0" rx="1.0" fill="none" stroke="#f5f2eb" stroke-width="1" opacity="0.65"/>
+    <path d="M 5 14 L 5 5 L 14 5 M 374 5 L 383 5 L 383 14 M 5 222 L 5 231 L 14 231 M 374 231 L 383 231 L 383 222" fill="none" stroke="#86efac" stroke-width="2" opacity="0.95"/>
+  </g>
+    <rect x="6" y="6" width="130" height="2.8" fill="url(#pof-shimmer)" class="swp"/>
+
+    <rect x="24" y="24" width="154" height="21" rx="2" fill="#110f1d" stroke="#86efac" stroke-width="1"/>
+    <circle cx="36" cy="34.5" r="3.2" fill="#86efac" class="led"/>
+    <text x="46" y="38.2" fill="#86efac" font-size="9.5" font-weight="700">PUBLIC · LIVE v1.4.2</text>
+    <text x="362" y="38" text-anchor="end" fill="#9b97b8" font-size="9.5">MS STORE</text>
+
+    <text x="24" y="78" fill="#f5f2eb" font-size="22" font-weight="800" class="sans">OpenFormu</text>
+    <text x="24" y="100" fill="#9b97b8" font-size="11.5">Offline-first livestock ration optimizer</text>
+    <text x="24" y="116" fill="#9b97b8" font-size="11.5">with HiGHS WASM &amp; 350+ local feeds.</text>
+
+    <!-- Live Animated Convergence Curve + Travelling Solver Node + Mini Bars -->
+    <rect x="24" y="128" width="340" height="58" rx="2" fill="#110f1d" stroke="#4c4669" stroke-width="1"/>
+    <text x="36" y="143" fill="#7dd3fc" font-size="9.2" font-weight="700">▸ HIGHS WASM LP SOLVER (1e-6)</text>
+    <path d="M 36 168 C 95 166 150 154 215 151 C 275 148 315 145 352 144" fill="none" stroke="#4c4669" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <path d="M 36 168 C 95 166 150 154 215 151 C 275 148 315 145 352 144" fill="none" stroke="#86efac" stroke-width="2.2" stroke-linecap="round" class="cv"/>
+    <circle r="3.4" fill="#fcd34d">
+      <animateMotion dur="3.8s" repeatCount="indefinite" path="M 36 168 C 95 166 150 154 215 151 C 275 148 315 145 352 144"/>
+    </circle>
+    <!-- Live mini ration balance bars -->
+    <rect x="36" y="176" width="90" height="4" rx="1" fill="#86efac">
+      <animate attributeName="width" values="72;108;86;72" dur="3.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="152" y="176" width="84" height="4" rx="1" fill="#7dd3fc">
+      <animate attributeName="width" values="92;64;98;92" dur="3.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="266" y="176" width="76" height="4" rx="1" fill="#a78bfa">
+      <animate attributeName="width" values="60;86;70;60" dur="3.4s" repeatCount="indefinite"/>
+    </rect>
+
+    <text x="24" y="210" fill="#a78bfa" font-size="10.2" font-weight="700">Tauri v2 · Capacitor 8 · PWA</text>
+    <text x="360" y="210" text-anchor="end" fill="#86efac" font-size="10.5" font-weight="700" class="ar">OPEN -&gt;</text>
+  </g>
+</svg>

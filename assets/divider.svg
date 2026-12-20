@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="36" viewBox="0 0 1200 36" role="img" aria-label="Animated Starlight Divider">
+  <title>Animated Starlight Divider</title>
+  <defs>
+
+  </defs>
+  <style>
+    text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .df { animation: df 7s linear infinite; }
+    .tw1 { animation: tws 2.2s ease-in-out infinite; }
+    .spin-c { animation: spc 10s linear infinite; transform-origin: 600.0px 18.0px; }
+    @keyframes df { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -80; } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.7); } }
+    @keyframes spc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+  <line x1="28" y1="18.0" x2="558.0" y2="18.0" stroke="#4c4669" stroke-width="1.2" stroke-dasharray="4 6" class="df"/>
+  <line x1="642.0" y1="18.0" x2="1172" y2="18.0" stroke="#4c4669" stroke-width="1.2" stroke-dasharray="4 6" class="df"/>
+  <!-- Opposing shooting light orbs meeting at the center star -->
+  <circle cx="28" cy="18.0" r="2.8" fill="#7dd3fc">
+    <animate attributeName="cx" values="28;558.0" dur="3.0s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0" dur="3.0s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1172" cy="18.0" r="2.8" fill="#f472b6">
+    <animate attributeName="cx" values="1172;642.0" dur="3.0s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0" dur="3.0s" repeatCount="indefinite"/>
+  </circle>
+  <polygon points="578.0,13.4 579.3,16.7 582.6,18.0 579.3,19.3 578.0,22.6 576.7,19.3 573.4,18.0 576.7,16.7" fill="#a78bfa" opacity="0.92" class="tw1" style="transform-origin: 578.0px 18.0px;"/>
+  <g class="spin-c"><polygon points="600.0,10.4 602.1,15.9 607.6,18.0 602.1,20.1 600.0,25.6 597.9,20.1 592.4,18.0 597.9,15.9" fill="#f5f2eb" opacity="0.98"/></g>
+  <polygon points="622.0,13.4 623.3,16.7 626.6,18.0 623.3,19.3 622.0,22.6 620.7,19.3 617.4,18.0 620.7,16.7" fill="#7dd3fc" opacity="0.92" class="tw1" style="transform-origin: 622.0px 18.0px;"/>
+</svg>

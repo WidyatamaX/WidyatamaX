@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="48" viewBox="0 0 184 48" role="img" aria-label="@WidyatamaX">
+  <title>@WidyatamaX</title>
+  <defs>
+    <clipPath id="b-c"><rect x="4" y="4" width="176" height="40" rx="2"/></clipPath>
+    <linearGradient id="b-s" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .arr { animation: arb 1.2s ease-in-out infinite; }
+    .sh { animation: sh 3.8s ease-in-out infinite; }
+    .bar { animation: bp 2.4s ease-in-out infinite; }
+    @keyframes arb { 0%, 100% { transform: translateX(0px); opacity: 1; } 50% { transform: translateX(3px); opacity: 0.55; } }
+    @keyframes sh { 0% { transform: translateX(-90px); opacity: 0; } 25% { opacity: 0.45; } 75% { opacity: 0.45; } 100% { transform: translateX(340px); opacity: 0; } }
+    @keyframes bp { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.45; } }
+  </style>
+    <g class="rpg-box">
+    <rect x="2" y="2" width="180" height="44" rx="2" fill="#0b0a12" fill-opacity="0.94" stroke="#f5f2eb" stroke-width="2"/>
+    <rect x="6" y="6" width="172" height="36" rx="1" fill="none" stroke="#f5f2eb" stroke-width="1" opacity="0.65"/>
+  </g>
+  <g clip-path="url(#b-c)"><rect x="0" y="4" width="82" height="40" fill="url(#b-s)" class="sh"/></g>
+  <rect x="7" y="39" width="170" height="2.6" fill="#a78bfa" class="bar"/>
+  <text x="15" y="29" fill="#a78bfa" font-size="13.5" font-weight="700" class="arr">▸</text>
+  <g transform="translate(32, 13)"><circle cx="9" cy="10" r="7.5" fill="none" stroke="#f5f2eb" stroke-width="1.6"/><path d="M 5.5 11.5 L 7.5 9.5 L 5.5 7.5 M 9.5 12.5 L 13 12.5" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-linecap="round"/></g>
+  <text x="58" y="28.5" fill="#f5f2eb" font-size="12.5" font-weight="700" letter-spacing="0.4">@WidyatamaX</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="64" viewBox="0 0 480 64" role="img" aria-label="TECH STACK">
+  <title>TECH STACK</title>
+  <defs>
+
+  </defs>
+  <style>
+    text { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .cur { animation: arb 1.15s ease-in-out infinite; }
+    .dash { animation: df 6s linear infinite; }
+    .tw { animation: tws 2.4s ease-in-out infinite; }
+    @keyframes arb { 0%, 100% { transform: translateX(0px); opacity: 1; } 50% { transform: translateX(3.5px); opacity: 0.45; } }
+    @keyframes df { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+    @keyframes tws { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.7); } }
+  </style>
+  <rect width="480" height="64" fill="none"/>
+    <g class="rpg-box">
+    <rect x="16" y="10" width="212" height="44" rx="2.0" fill="#0b0a12" fill-opacity="0.94" stroke="#f5f2eb" stroke-width="2.2"/>
+    <rect x="20.5" y="14.5" width="203.0" height="35.0" rx="1.0" fill="none" stroke="#f5f2eb" stroke-width="1" opacity="0.65"/>
+  </g>
+  <rect x="21" y="47.5" width="202" height="2.4" fill="#fcd34d">
+    <animate attributeName="opacity" values="0.5;1;0.5" dur="2.6s" repeatCount="indefinite"/>
+  </rect>
+  <text x="34" y="37.5" fill="#fcd34d" font-size="15" font-weight="700" class="cur">▸</text>
+  <text x="54" y="37.5" fill="#f5f2eb" font-size="15" font-weight="800" letter-spacing="2.2">TECH STACK</text>
+
+  <line x1="244" y1="32.0" x2="392" y2="32.0" stroke="#4c4669" stroke-width="1.5" stroke-dasharray="5 5" class="dash"/>
+  <!-- Glowing comet pulse travelling along the section divider line -->
+  <circle cx="244" cy="32.0" r="3.2" fill="#fcd34d">
+    <animate attributeName="cx" values="244;392" dur="3.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+  <polygon points="254.0,26.0 255.7,30.3 260.0,32.0 255.7,33.7 254.0,38.0 252.3,33.7 248.0,32.0 252.3,30.3" fill="#fcd34d" opacity="0.96" class="tw" style="transform-origin: 254.0px 32.0px;"/>
+  <polygon points="384.0,26.6 385.5,30.5 389.4,32.0 385.5,33.5 384.0,37.4 382.5,33.5 378.6,32.0 382.5,30.5" fill="#f5f2eb" opacity="0.9" class="tw" style="transform-origin: 384.0px 32.0px;"/>
+
+  <text x="460" y="36.5" text-anchor="end" fill="#9b97b8" font-size="12" font-weight="700" letter-spacing="1.8">CH.04</text>
+</svg>
