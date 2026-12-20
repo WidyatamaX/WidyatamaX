@@ -1,27 +1,41 @@
-name: Generate Profile Summary Cards
+name: Sync Editorial Telemetry SVGs
 
 on:
   schedule:
-    - cron: "0 1 * * *" # Every day at 01:00 UTC (08:00 WIB)
+    - cron: "0 1 * * *" # Daily at 01:00 UTC (08:00 WIB)
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - ".github/workflows/summary-cards.yml"
+      - "scripts/build_svgs.py"
 
 jobs:
-  build:
+  sync:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: vn7n24fzkq/github-profile-summary-cards@release
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild dual-theme SVGs with live GitHub telemetry
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          USERNAME: ${{ github.repository_owner }}
-          BRANCH_NAME: "main"
-          TIME_ZONE: "Asia/Jakarta"
-          THEME: "tokyonight"
-          ANIMATION: "rise"
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+        run: python scripts/build_svgs.py
+
+      - name: Commit updated telemetry SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/dark/github-telemetry.svg assets/light/github-telemetry.svg scripts/telemetry_snapshot.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync live GitHub telemetry cards"
+            git push
+          fi

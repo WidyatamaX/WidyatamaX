@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="168" viewBox="0 0 1200 168" role="img" aria-label="Animated Harmonic Wave Footer for WidyatamaX">
+  <title>Animated Harmonic Wave Footer for WidyatamaX</title>
+  <defs>
+    <linearGradient id="ft-dark-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1211"/>
+      <stop offset="55%" stop-color="#11221E"/>
+      <stop offset="100%" stop-color="#0E1917"/>
+    </linearGradient>
+    <radialGradient id="ft-dark-mesh-a" cx="18%" cy="22%" r="58%">
+      <stop offset="0%" stop-color="#24483D" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#0B1211" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ft-dark-mesh-b" cx="86%" cy="78%" r="52%">
+      <stop offset="0%" stop-color="#D5A45C" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0B1211" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ft-dark-gold-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D5A45C" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#D5A45C" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#E6C285" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#D5A45C" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#D5A45C" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ft-dark-shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D5A45C" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#E6C285" stop-opacity="0.55"/>
+      <stop offset="52%" stop-color="#F5F4EF" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#D5A45C" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="ft-dark-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#2B4A41" stroke-width="0.7" opacity="0.18"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    .serif { font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .hw-1 { animation: hw1 6.5s linear infinite; }
+    .hw-2 { animation: hw2 8.5s linear infinite; }
+    .hw-3 { animation: hw1 10.5s linear infinite; }
+    .led { animation: led 2.6s ease-in-out infinite; }
+    @keyframes hw1 { from { transform: translateX(0px); } to { transform: translateX(-240px); } }
+    @keyframes hw2 { from { transform: translateX(-240px); } to { transform: translateX(0px); } }
+    @keyframes led { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  </style>
+  <clipPath id="ft-dark-c"><rect width="1200" height="168" rx="18"/></clipPath>
+  <g clip-path="url(#ft-dark-c)">
+    <rect width="1200" height="168" fill="url(#ft-dark-bg)"/>
+    <rect width="1200" height="168" fill="url(#ft-dark-mesh-b)"/>
+    <rect x="1" y="1" width="1198" height="166" rx="17" fill="none" stroke="#27433B" stroke-width="1.4"/>
+
+    <!-- Top gold hairline -->
+    <rect x="180" y="1" width="840" height="2" fill="url(#ft-dark-gold-line)"/>
+
+    <!-- Flowing Harmonic Guitar Waves -->
+    <path d="M 0 118.0 L 15 121.4 L 30 124.4 L 45 126.3 L 60 127.0 L 75 126.3 L 90 124.4 L 105 121.4 L 120 118.0 L 135 114.6 L 150 111.6 L 165 109.7 L 180 109.0 L 195 109.7 L 210 111.6 L 225 114.6 L 240 118.0 L 255 121.4 L 270 124.4 L 285 126.3 L 300 127.0 L 315 126.3 L 330 124.4 L 345 121.4 L 360 118.0 L 375 114.6 L 390 111.6 L 405 109.7 L 420 109.0 L 435 109.7 L 450 111.6 L 465 114.6 L 480 118.0 L 495 121.4 L 510 124.4 L 525 126.3 L 540 127.0 L 555 126.3 L 570 124.4 L 585 121.4 L 600 118.0 L 615 114.6 L 630 111.6 L 645 109.7 L 660 109.0 L 675 109.7 L 690 111.6 L 705 114.6 L 720 118.0 L 735 121.4 L 750 124.4 L 765 126.3 L 780 127.0 L 795 126.3 L 810 124.4 L 825 121.4 L 840 118.0 L 855 114.6 L 870 111.6 L 885 109.7 L 900 109.0 L 915 109.7 L 930 111.6 L 945 114.6 L 960 118.0 L 975 121.4 L 990 124.4 L 1005 126.3 L 1020 127.0 L 1035 126.3 L 1050 124.4 L 1065 121.4 L 1080 118.0 L 1095 114.6 L 1110 111.6 L 1125 109.7 L 1140 109.0 L 1155 109.7 L 1170 111.6 L 1185 114.6 L 1200 118.0 L 1215 121.4 L 1230 124.4 L 1245 126.3 L 1260 127.0 L 1275 126.3 L 1290 124.4 L 1305 121.4 L 1320 118.0 L 1335 114.6 L 1350 111.6 L 1365 109.7 L 1380 109.0 L 1395 109.7 L 1410 111.6 L 1425 114.6 L 1440 118.0 L 1455 121.4 L 1470 124.4 L 1485 126.3 L 1500 127.0 L 1515 126.3 L 1530 124.4 L 1545 121.4 L 1560 118.0 L 1575 114.6 L 1590 111.6 L 1605 109.7 L 1620 109.0 L 1635 109.7 L 1650 111.6 L 1665 114.6 L 1680 118.0" fill="none" stroke="#D5A45C" stroke-width="1.6" opacity="0.62" class="hw-1"/>
+    <path d="M 0 130.4 L 15 130.3 L 30 129.3 L 45 127.5 L 60 125.1 L 75 122.6 L 90 120.3 L 105 118.5 L 120 117.6 L 135 117.7 L 150 118.7 L 165 120.5 L 180 122.9 L 195 125.4 L 210 127.7 L 225 129.5 L 240 130.4 L 255 130.3 L 270 129.3 L 285 127.5 L 300 125.1 L 315 122.6 L 330 120.3 L 345 118.5 L 360 117.6 L 375 117.7 L 390 118.7 L 405 120.5 L 420 122.9 L 435 125.4 L 450 127.7 L 465 129.5 L 480 130.4 L 495 130.3 L 510 129.3 L 525 127.5 L 540 125.1 L 555 122.6 L 570 120.3 L 585 118.5 L 600 117.6 L 615 117.7 L 630 118.7 L 645 120.5 L 660 122.9 L 675 125.4 L 690 127.7 L 705 129.5 L 720 130.4 L 735 130.3 L 750 129.3 L 765 127.5 L 780 125.1 L 795 122.6 L 810 120.3 L 825 118.5 L 840 117.6 L 855 117.7 L 870 118.7 L 885 120.5 L 900 122.9 L 915 125.4 L 930 127.7 L 945 129.5 L 960 130.4 L 975 130.3 L 990 129.3 L 1005 127.5 L 1020 125.1 L 1035 122.6 L 1050 120.3 L 1065 118.5 L 1080 117.6 L 1095 117.7 L 1110 118.7 L 1125 120.5 L 1140 122.9 L 1155 125.4 L 1170 127.7 L 1185 129.5 L 1200 130.4 L 1215 130.3 L 1230 129.3 L 1245 127.5 L 1260 125.1 L 1275 122.6 L 1290 120.3 L 1305 118.5 L 1320 117.6 L 1335 117.7 L 1350 118.7 L 1365 120.5 L 1380 122.9 L 1395 125.4 L 1410 127.7 L 1425 129.5 L 1440 130.4 L 1455 130.3 L 1470 129.3 L 1485 127.5 L 1500 125.1 L 1515 122.6 L 1530 120.3 L 1545 118.5 L 1560 117.6 L 1575 117.7 L 1590 118.7 L 1605 120.5 L 1620 122.9 L 1635 125.4 L 1650 127.7 L 1665 129.5 L 1680 130.4" fill="none" stroke="#5AD4A2" stroke-width="1.3" opacity="0.48" class="hw-2"/>
+    <path d="M 0 131.5 L 15 129.8 L 30 128.1 L 45 126.7 L 60 125.8 L 75 125.5 L 90 125.9 L 105 127.0 L 120 128.5 L 135 130.2 L 150 131.9 L 165 133.3 L 180 134.2 L 195 134.5 L 210 134.1 L 225 133.0 L 240 131.5 L 255 129.8 L 270 128.1 L 285 126.7 L 300 125.8 L 315 125.5 L 330 125.9 L 345 127.0 L 360 128.5 L 375 130.2 L 390 131.9 L 405 133.3 L 420 134.2 L 435 134.5 L 450 134.1 L 465 133.0 L 480 131.5 L 495 129.8 L 510 128.1 L 525 126.7 L 540 125.8 L 555 125.5 L 570 125.9 L 585 127.0 L 600 128.5 L 615 130.2 L 630 131.9 L 645 133.3 L 660 134.2 L 675 134.5 L 690 134.1 L 705 133.0 L 720 131.5 L 735 129.8 L 750 128.1 L 765 126.7 L 780 125.8 L 795 125.5 L 810 125.9 L 825 127.0 L 840 128.5 L 855 130.2 L 870 131.9 L 885 133.3 L 900 134.2 L 915 134.5 L 930 134.1 L 945 133.0 L 960 131.5 L 975 129.8 L 990 128.1 L 1005 126.7 L 1020 125.8 L 1035 125.5 L 1050 125.9 L 1065 127.0 L 1080 128.5 L 1095 130.2 L 1110 131.9 L 1125 133.3 L 1140 134.2 L 1155 134.5 L 1170 134.1 L 1185 133.0 L 1200 131.5 L 1215 129.8 L 1230 128.1 L 1245 126.7 L 1260 125.8 L 1275 125.5 L 1290 125.9 L 1305 127.0 L 1320 128.5 L 1335 130.2 L 1350 131.9 L 1365 133.3 L 1380 134.2 L 1395 134.5 L 1410 134.1 L 1425 133.0 L 1440 131.5 L 1455 129.8 L 1470 128.1 L 1485 126.7 L 1500 125.8 L 1515 125.5 L 1530 125.9 L 1545 127.0 L 1560 128.5 L 1575 130.2 L 1590 131.9 L 1605 133.3 L 1620 134.2 L 1635 134.5 L 1650 134.1 L 1665 133.0 L 1680 131.5" fill="none" stroke="#2F5E50" stroke-width="1.1" opacity="0.52" class="hw-3"/>
+
+    <!-- Footer Editorial Signoff -->
+    <circle cx="48" cy="48" r="4" fill="#5AD4A2" class="led"/>
+    <text x="62" y="52" fill="#D5A45C" font-size="11.5" font-weight="700" letter-spacing="1.6" class="mono">SIGNAL CLEAR  -  OPEN TO COLLABORATION</text>
+    <text x="1152" y="52" text-anchor="end" fill="#8FA69D" font-size="11.5" class="mono">SEMARANG, INDONESIA</text>
+
+    <text x="600" y="88" text-anchor="middle" fill="#F5F4EF" font-size="20" font-weight="700" class="serif">Reza Widya Utama  -  WidyatamaX</text>
+    <text x="600" y="150" text-anchor="middle" fill="#8FA69D" font-size="11.5" class="mono">Crafted with precision, offline-first principles, and six strings in tune.</text>
+  </g>
+</svg>

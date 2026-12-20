@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="62" viewBox="0 0 1200 62" role="img" aria-label="Section 03: R&amp;D Vault">
+  <title>Section 03: R&amp;D Vault</title>
+  <defs>
+    <linearGradient id="sec-vault-dark-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1211"/>
+      <stop offset="55%" stop-color="#11221E"/>
+      <stop offset="100%" stop-color="#0E1917"/>
+    </linearGradient>
+    <radialGradient id="sec-vault-dark-mesh-a" cx="18%" cy="22%" r="58%">
+      <stop offset="0%" stop-color="#24483D" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#0B1211" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sec-vault-dark-mesh-b" cx="86%" cy="78%" r="52%">
+      <stop offset="0%" stop-color="#D5A45C" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0B1211" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sec-vault-dark-gold-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D5A45C" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#D5A45C" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#E6C285" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#D5A45C" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#D5A45C" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sec-vault-dark-shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D5A45C" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#E6C285" stop-opacity="0.55"/>
+      <stop offset="52%" stop-color="#F5F4EF" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#D5A45C" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="sec-vault-dark-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#2B4A41" stroke-width="0.7" opacity="0.18"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: 'Inter', 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    .serif { font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    .dot-breath { animation: breath 2.6s ease-in-out infinite; }
+    .line-flow { animation: flow 9s linear infinite; }
+    @keyframes breath { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -72; } }
+  </style>
+  <rect width="1200" height="62" fill="none"/>
+  <rect x="12" y="16" width="52" height="28" rx="14" fill="#142B27" stroke="#D5A45C" stroke-width="1.2"/>
+  <text x="38" y="34" text-anchor="middle" fill="#F5F4EF" font-size="11.5" font-weight="700" letter-spacing="1" class="mono">03</text>
+  <text x="80" y="36.5" fill="#F5F4EF" font-size="22" font-weight="700" class="serif">R&amp;D Vault</text>
+  <line x1="390" y1="30" x2="860" y2="30" stroke="#27433B" stroke-width="1.2" stroke-dasharray="6 6" class="line-flow"/>
+  <circle cx="390" cy="30" r="3" fill="#D5A45C" class="dot-breath"/>
+  <circle cx="860" cy="30" r="3" fill="#5AD4A2" class="dot-breath"/>
+  <text x="1186" y="34.5" text-anchor="end" fill="#8FA69D" font-size="11.5" font-weight="600" letter-spacing="1.2" class="mono">CLASSIFIED SIGNALS &amp; LABS</text>
+</svg>
